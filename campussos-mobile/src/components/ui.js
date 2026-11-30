@@ -21,22 +21,34 @@ export function Button({ title, onPress, busy, disabled, variant = 'primary', ic
   );
 }
 
-export function Input({ icon, secure, multiline, style, ...rest }) {
+// Text field. Takes a label and an error message, and an `inputRef` so forms can jump to the next field.
+export function Input({ icon, secure, multiline, style, label, error, inputRef, onFocus, onBlur, ...rest }) {
   const [focus, setFocus] = useState(false);
   const [show, setShow] = useState(false);
   return (
-    <View style={[ui.field, focus && ui.fieldFocus, multiline && { alignItems: 'flex-start', minHeight: 92 }, style]}>
-      {!!icon && <Ionicons name={icon} size={20} color={focus ? colors.green : colors.muted} style={multiline && { marginTop: 2 }} />}
-      <TextInput
-        {...rest} multiline={multiline} secureTextEntry={secure && !show}
-        placeholderTextColor="#8A998D" style={[ui.input, multiline && { textAlignVertical: 'top', minHeight: 70 }]}
-        onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-      />
-      {secure && (
-        <TouchableOpacity onPress={() => setShow(!show)} hitSlop={10} accessibilityLabel={show ? 'Hide password' : 'Show password'}>
-          <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
-        </TouchableOpacity>
-      )}
+    <View style={[ui.group, style]}>
+      {!!label && <Text style={ui.label}>{label}</Text>}
+      <View style={[ui.field, focus && ui.fieldFocus, !!error && ui.fieldError, multiline && { alignItems: 'flex-start', minHeight: 92 }]}>
+        {!!icon && <Ionicons name={icon} size={20} color={error ? colors.alertDark : focus ? colors.green : colors.muted} style={multiline && { marginTop: 14 }} />}
+        <TextInput
+          ref={inputRef}
+          accessibilityLabel={label || rest.placeholder}
+          placeholderTextColor="#8A998D"
+          {...rest}
+          multiline={multiline}
+          scrollEnabled={multiline ? false : undefined}
+          secureTextEntry={secure && !show}
+          style={[ui.input, multiline && { textAlignVertical: 'top', minHeight: 70 }]}
+          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
+          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
+        />
+        {secure && (
+          <TouchableOpacity onPress={() => setShow(!show)} hitSlop={12} style={ui.eye} accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'}>
+            <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+          </TouchableOpacity>
+        )}
+      </View>
+      {!!error && <Text style={ui.error} accessibilityRole="alert">{error}</Text>}
     </View>
   );
 }
@@ -70,7 +82,12 @@ const ui = StyleSheet.create({
   btnOutline: { borderWidth: 1.5, borderColor: colors.green },
   btnDanger: { shadowColor: colors.alert, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
   btnText: { fontSize: 17, fontWeight: '700' },
-  field: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 54, marginBottom: 12 },
+  group: { marginBottom: 12 },
+  label: { fontSize: 14, fontWeight: '700', color: colors.ink, marginBottom: 6 },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 54 },
+  fieldError: { borderColor: colors.alert, backgroundColor: colors.alertSoft },
+  eye: { padding: 4 },
+  error: { color: colors.alertDark, fontSize: 13, fontWeight: '600', marginTop: 6, marginLeft: 4 },
   fieldFocus: { borderColor: colors.green, ...shadow, shadowOpacity: 0.08 },
   input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 12, ...Platform.select({ web: { outlineStyle: 'none' } }) },
   section: { fontSize: 13, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase', color: colors.green },

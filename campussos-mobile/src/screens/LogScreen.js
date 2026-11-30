@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { useAuth } from '../AuthContext';
+import { useDevice } from '../DeviceContext';
 import { api } from '../api';
 import { CATEGORIES, CATEGORY_ICONS, STATUS_LABELS, labelOf } from '../data/options';
 import { colors, radius, shadow } from '../theme';
@@ -29,15 +29,15 @@ function Row({ icon, label, value }) {
 }
 
 export default function LogScreen() {
-  const { token } = useAuth();
+  const { deviceId } = useDevice();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    try { setItems(await api('/incidents/mine', { token })); setError(''); }
+    try { setItems(await api('/incidents/mine', { deviceId })); setError(''); }
     catch (e) { setError(e.offline ? 'You are offline. Connect to see your log.' : e.message); }
-  }, [token]);
+  }, [deviceId]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!items && !error) return <ActivityIndicator style={{ marginTop: 40 }} color={colors.green} />;
@@ -51,7 +51,7 @@ export default function LogScreen() {
         <View style={s.empty}>
           <View style={s.emptyIcon}><Ionicons name={error ? 'cloud-offline-outline' : 'document-text-outline'} size={34} color={colors.green} /></View>
           <Text style={s.emptyTitle}>{error ? 'Cannot load your log' : 'No incidents yet'}</Text>
-          <Text style={s.emptyText}>{error || 'Alerts you send will be listed here.'}</Text>
+          <Text style={s.emptyText}>{error || 'Alerts you send from this phone will be listed here.'}</Text>
         </View>
       }
       renderItem={({ item: i }) => {

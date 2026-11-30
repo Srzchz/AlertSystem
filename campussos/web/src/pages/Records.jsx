@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime } from '../labels.js';
+import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime, reporterOf } from '../labels.js';
 
 function Detail({ incident, onSaved }) {
   const [status, setStatus] = useState(incident.status);
@@ -21,6 +21,9 @@ function Detail({ incident, onSaved }) {
       <div>
         <label>Patient</label>
         {[p.name, p.sex !== 'UNKNOWN' && p.sex, p.age && `${p.age} yrs`].filter(Boolean).join(', ') || 'Unknown'}
+        <br /><label>Reported by</label>
+        {reporterOf(incident).name || 'Unknown'}
+        {reporterOf(incident).phone && <> &middot; <a href={`tel:${reporterOf(incident).phone}`}>{reporterOf(incident).phone}</a></>}
         <br /><label>Nature of accident</label>{incident.nature || '-'}
       </div>
       <div>
@@ -81,7 +84,7 @@ export default function Records() {
               <Fragment key={i._id}>
                 <tr className="clickable" onClick={() => setOpenId(openId === i._id ? null : i._id)}>
                   <td>{fmtTime(i.createdAt)}</td>
-                  <td>{i.patient?.name || i.reporter?.name || 'Unknown'}</td>
+                  <td>{i.patient?.name || reporterOf(i).name || 'Unknown'}</td>
                   <td>{CATEGORY_LABELS[i.category]}</td>
                   <td>{PATIENT_STATUS_LABELS[i.patientStatus]}</td>
                   <td>{fmtDuration(i.responseTimeSec)}</td>

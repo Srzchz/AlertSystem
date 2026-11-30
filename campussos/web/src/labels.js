@@ -33,3 +33,9 @@ export const timeAgo = (d) => {
   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
   return fmtTime(d);
 };
+
+// Reports from the mobile app carry reporterName/reporterPhone. Older ones may still point at a user account.
+export const reporterOf = (i) => ({
+  name: i.reporterName || i.reporter?.name || '',
+  phone: i.reporterPhone || i.reporter?.phone || '',
+});

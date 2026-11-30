@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Alert, Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Easing, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAuth } from '../AuthContext';
+import { useDevice } from '../DeviceContext';
+import { INFIRMARY_NUMBER } from '../config';
 import { colors, radius, shadow } from '../theme';
 
 const SIZE = 190;
@@ -42,12 +43,10 @@ function Tile({ icon, title, sub, onPress, tint, bg }) {
 }
 
 export default function HomeScreen({ navigation }) {
-  const { user, logout } = useAuth();
+  const { profile } = useDevice();
   const insets = useSafeAreaInsets();
-  const confirmLogout = () => Alert.alert('Log out?', 'You will need to log in again to send an alert.', [
-    { text: 'Stay logged in', style: 'cancel' },
-    { text: 'Log out', style: 'destructive', onPress: logout },
-  ]);
+  const firstName = profile.name.trim().split(' ')[0];
+  const call = () => Linking.openURL(`tel:${INFIRMARY_NUMBER}`);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -57,11 +56,11 @@ export default function HomeScreen({ navigation }) {
             <View style={s.brandIcon}><Ionicons name="shield-checkmark" size={18} color={colors.green} /></View>
             <Text style={s.brandText}>CampusSOS</Text>
           </View>
-          <TouchableOpacity style={s.iconBtn} onPress={confirmLogout} accessibilityLabel="Log out" hitSlop={8}>
-            <Ionicons name="log-out-outline" size={20} color="#fff" />
+          <TouchableOpacity style={s.iconBtn} onPress={call} accessibilityRole="button" accessibilityLabel="Call the infirmary" hitSlop={8}>
+            <Ionicons name="call" size={20} color="#fff" />
           </TouchableOpacity>
         </View>
-        <Text style={s.hello}>Hi, {user.name.split(' ')[0]}</Text>
+        <Text style={s.hello}>{firstName ? `Hi, ${firstName}` : 'Need help?'}</Text>
         <Text style={s.helloSub}>Stay calm. Help is one tap away.</Text>
         <View style={s.goldBar} />
       </View>
@@ -82,7 +81,7 @@ export default function HomeScreen({ navigation }) {
 
         <Tile icon="people" title="Someone else needs help" sub="Report for another person" tint={colors.goldInk} bg={colors.gold}
           onPress={() => navigation.navigate('SosForm', { forSelf: false })} />
-        <Tile icon="time-outline" title="My incident log" sub="See your past alerts and response times" tint={colors.green} bg={colors.greenSoft}
+        <Tile icon="time-outline" title="My incident log" sub="Alerts sent from this phone and response times" tint={colors.green} bg={colors.greenSoft}
           onPress={() => navigation.navigate('Log')} />
 
         <View style={s.info}>

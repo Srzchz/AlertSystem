@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { io } from 'socket.io-client';
-import { useAuth } from '../AuthContext';
+import { useDevice } from '../DeviceContext';
 import { API_URL, INFIRMARY_NUMBER } from '../config';
 import { FIRST_AID } from '../data/firstAid';
 import { STATUS_LABELS } from '../data/options';
@@ -38,16 +38,16 @@ function Stepper({ status }) {
 
 export default function TipsScreen({ route, navigation }) {
   const { category, via, incidentId } = route.params;
-  const { token } = useAuth();
+  const { deviceId } = useDevice();
   const [status, setStatus] = useState('PENDING');
 
   // Live status updates ("on the way") when the alert was sent online
   useEffect(() => {
     if (via !== 'app') return;
-    const socket = io(API_URL, { auth: { token }, transports: ['websocket'] });
+    const socket = io(API_URL, { auth: { deviceId }, transports: ['websocket'] });
     socket.on('incident:update', (inc) => { if (inc._id === incidentId) setStatus(inc.status); });
     return () => socket.disconnect();
-  }, [via, token, incidentId]);
+  }, [via, deviceId, incidentId]);
 
   const sms = via === 'sms';
   return (

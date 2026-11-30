@@ -52,7 +52,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stat.gold { border-left-color: var(--gold); }
 
 /* dashboard */
-.dash { display: grid; grid-template-columns: 400px 1fr; gap: 18px; height: calc(100vh - 250px); min-height: 480px; }
+.dash { display: grid; grid-template-columns: 400px 1fr; gap: 18px; height: calc(100vh - 250px); height: calc(100dvh - 250px); min-height: 480px; }
 @media (max-width: 950px) { .dash { grid-template-columns: 1fr; height: auto; } .map-wrap { height: 420px; } }
 .side { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 2px 2px; }
 .map-wrap { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 1.5px solid var(--line); }
@@ -96,13 +96,14 @@ tr.clickable:hover td { background: var(--paper); }
 .popup-body { padding: 18px 24px 22px; }
 .popup dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin: 12px 0 18px; }
 .popup dt { color: var(--muted); }
-.popup dd { margin: 0; font-weight: 700; }
+.popup dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.popup dd a, .detail a { color: var(--green); }
 .popup .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
 @media (prefers-reduced-motion: no-preference) { .popup { animation: pulse 1s ease-in-out infinite alternate; } }
 @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(211, 32, 47, 0.55); } to { box-shadow: 0 0 0 16px rgba(211, 32, 47, 0); } }
 
 /* login */
-.auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+.auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
 .auth-brand { background: var(--green); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
 .auth-brand .logo-big { width: 84px; height: 84px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; border: 5px solid rgba(255, 255, 255, 0.35); }
 .auth-brand h1 { margin: 16px 0 4px; font-size: 2.2rem; }
@@ -125,4 +126,17 @@ tr.clickable:hover td { background: var(--paper); }
   .auth-brand { padding: 28px 20px; } .auth-brand ul { display: none; }
   .auth-brand .logo-big { width: 64px; height: 64px; } .auth-brand h1 { font-size: 1.7rem; } .auth-brand .gold-bar { margin: 12px 0 0; }
   .auth-form { align-items: start; padding: 24px 20px; }
+}
+
+/* phones: bigger touch targets, 16px inputs (stops iOS zoom-on-focus), popup that fits small screens */
+@media (max-width: 700px) {
+  .page { padding: 16px; }
+  .btn { min-height: 44px; }
+  .login input, .toolbar select, .toolbar input, .detail textarea, .detail select { font-size: 16px; min-height: 44px; }
+  .banner { padding: 10px 16px; flex-wrap: wrap; }
+  .popup dl { grid-template-columns: 1fr; gap: 2px; }
+  .popup dt { margin-top: 8px; font-size: 0.85rem; }
+  .popup-body { padding: 16px; max-height: 70vh; overflow-y: auto; }
+  .popup .actions .btn { flex: 1; }
+  .stat { flex: 1; min-width: 120px; }
 }
