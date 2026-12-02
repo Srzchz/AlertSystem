@@ -1,6 +1,10 @@
 import React, { Fragment, useEffect, useState } from 'react';
 import { api } from '../api.js';
+<<<<<<< HEAD
 import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime } from '../labels.js';
+=======
+import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime, reporterOf } from '../labels.js';
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 
 function Detail({ incident, onSaved }) {
   const [status, setStatus] = useState(incident.status);
@@ -21,6 +25,12 @@ function Detail({ incident, onSaved }) {
       <div>
         <label>Patient</label>
         {[p.name, p.sex !== 'UNKNOWN' && p.sex, p.age && `${p.age} yrs`].filter(Boolean).join(', ') || 'Unknown'}
+<<<<<<< HEAD
+=======
+        <br /><label>Reported by</label>
+        {reporterOf(incident).name || 'Unknown'}
+        {reporterOf(incident).phone && <> &middot; <a href={`tel:${reporterOf(incident).phone}`}>{reporterOf(incident).phone}</a></>}
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
         <br /><label>Nature of accident</label>{incident.nature || '-'}
       </div>
       <div>
@@ -55,7 +65,11 @@ export default function Records() {
 
   return (
     <div className="page">
+<<<<<<< HEAD
       <h1>Incident and patient records</h1>
+=======
+      <div className="page-head"><div><h1>Incident and patient records</h1><div className="meta">Click a row to update status, outcome, and notes.</div></div></div>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
       <div className="toolbar">
         <select aria-label="Filter by status" value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
           <option value="">All statuses</option>
@@ -71,6 +85,10 @@ export default function Records() {
       {items.length === 0 ? (
         <div className="empty">No incidents match these filters.</div>
       ) : (
+<<<<<<< HEAD
+=======
+        <div className="table-wrap">
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
         <table>
           <thead>
             <tr><th>Time</th><th>Patient</th><th>Category</th><th>Patient status</th><th>Response time</th><th>Status</th><th>Outcome</th></tr>
@@ -80,7 +98,11 @@ export default function Records() {
               <Fragment key={i._id}>
                 <tr className="clickable" onClick={() => setOpenId(openId === i._id ? null : i._id)}>
                   <td>{fmtTime(i.createdAt)}</td>
+<<<<<<< HEAD
                   <td>{i.patient?.name || i.reporter?.name || 'Unknown'}</td>
+=======
+                  <td>{i.patient?.name || reporterOf(i).name || 'Unknown'}</td>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
                   <td>{CATEGORY_LABELS[i.category]}</td>
                   <td>{PATIENT_STATUS_LABELS[i.patientStatus]}</td>
                   <td>{fmtDuration(i.responseTimeSec)}</td>
@@ -92,6 +114,10 @@ export default function Records() {
             ))}
           </tbody>
         </table>
+<<<<<<< HEAD
+=======
+        </div>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
       )}
     </div>
   );

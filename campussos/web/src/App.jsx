@@ -4,6 +4,10 @@ import { clearSession, getToken, getUser } from './api.js';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Records from './pages/Records.jsx';
+<<<<<<< HEAD
+=======
+import Logo from './components/Logo.jsx';
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 
 function Protected({ children }) {
   const user = getUser();
@@ -21,7 +25,11 @@ function Shell({ children }) {
   return (
     <>
       <header className="topbar">
+<<<<<<< HEAD
         <span className="brand">CampusSOS Infirmary</span>
+=======
+        <span className="brand"><span className="logo-dot"><Logo /></span>CampusSOS Infirmary</span>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
         <nav>
           <NavLink to="/" end>Live alerts</NavLink>
           <NavLink to="/records">Records</NavLink>

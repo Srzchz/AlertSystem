@@ -9,13 +9,20 @@
     "seed": "node src/seed.js"
   },
   "dependencies": {
+<<<<<<< HEAD
+=======
+    "@supabase/supabase-js": "^2.119.2",
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
+<<<<<<< HEAD
     "mongoose": "^8.5.0",
     "react-dom": "19.3.0",
+=======
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
     "socket.io": "^4.7.5"
   }
 }

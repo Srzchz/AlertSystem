@@ -25,3 +25,20 @@ export const STATUS_LABELS = {
 };
 export const fmtTime = (d) => (d ? new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 export const fmtDuration = (sec) => (sec == null ? '-' : sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`);
+<<<<<<< HEAD
+=======
+export const timeAgo = (d) => {
+  if (!d) return '';
+  const s = Math.max(0, Math.floor((Date.now() - new Date(d)) / 1000));
+  if (s < 60) return 'Just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return fmtTime(d);
+};
+
+// Reports from the mobile app carry reporterName/reporterPhone. Older ones may still point at a user account.
+export const reporterOf = (i) => ({
+  name: i.reporterName || i.reporter?.name || '',
+  phone: i.reporterPhone || i.reporter?.phone || '',
+});
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9

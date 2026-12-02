@@ -1,0 +1,638 @@
+[
+  {
+    "id": "scene-safety",
+    "title": "Check the scene and protect yourself",
+    "always": true,
+    "tags": [],
+    "keywords": [
+      "safe",
+      "danger",
+      "fire",
+      "electric",
+      "water",
+      "gloves",
+      "blood"
+    ],
+    "text": "Before helping, check that the scene is safe for you and the patient. Hazards include electric cables, fire, risk of explosion, and being in or near water. Only enter a risky area if you are trained to; otherwise wait for rescuers. If contact with blood or body fluids is likely, wear gloves (nitrile is recommended; latex can cause allergic reactions) and wash your hands with soap and water before and after giving care. Use alcohol-based hand sanitizer if there is no soap.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General principles - Personal safety; General approach - Assessment",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "call-for-help",
+    "title": "Call for help early",
+    "always": true,
+    "tags": [],
+    "keywords": [
+      "call",
+      "help",
+      "ambulance",
+      "emergency",
+      "phone"
+    ],
+    "text": "Ask for further help as soon as you recognise an emergency. You can put the phone on speaker and keep giving care while you talk to the emergency service. If you are alone with an adult who is in cardiac arrest, call first, then start CPR. If there are several patients, call early to warn responders, then call again with more detail.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Call for help, EMS or further help",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "icrc-all-situations",
+    "title": "In every situation",
+    "always": true,
+    "tags": [],
+    "keywords": [
+      "drink",
+      "water",
+      "thirsty",
+      "comfort",
+      "calm"
+    ],
+    "text": "Think safety and act safely. If the person is conscious, ask if they agree to be helped. Reassure, explain and comfort them. Monitor them, make sure they are comfortable and respect their dignity. Seek help, and get them to further care if they need it. Offer clean liquids to drink only if the person is fully responsive.",
+    "donts": [
+      {
+        "id": "no-drink",
+        "text": "Do not give anything to drink unless the person is fully responsive."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.4 In all situations",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "abcde",
+    "title": "Check the patient: airway, breathing, circulation",
+    "tags": [
+      "MEDICAL_EMERGENCY",
+      "INJURY",
+      "FAINTING",
+      "ALLERGIC_REACTION",
+      "UNCONSCIOUS",
+      "NOT_BREATHING",
+      "BLEEDING",
+      "CONFUSED"
+    ],
+    "keywords": [
+      "airway",
+      "breathing",
+      "check",
+      "responsive",
+      "conscious",
+      "pulse"
+    ],
+    "text": "Check in this order: Airway (is it open?), Breathing, Circulation (look for serious bleeding), Disability (how alert is the person?), then Exposure (look for other problems). If you find a problem, get emergency help and start life-saving actions: open the airway, support breathing, give CPR, and control serious bleeding.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Assessment",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "recovery-position",
+    "title": "Unresponsive but breathing: recovery position",
+    "tags": [
+      "UNCONSCIOUS",
+      "FAINTING"
+    ],
+    "keywords": [
+      "unconscious",
+      "unresponsive",
+      "faint",
+      "fainted",
+      "passed out",
+      "recovery",
+      "vomit",
+      "pregnant",
+      "spine",
+      "neck",
+      "back"
+    ],
+    "text": "If the person is unresponsive and breathing normally, gently place them on their side in the recovery position. If they are pregnant, the left side is preferred. If a spinal injury is possible and they are breathing normally, it is better not to move them unless there is danger. If an injured, unresponsive person has trouble breathing because of bleeding, fluid in the mouth or vomiting, place them on their side with the airway open. If someone is face down and unresponsive, turn them face up to check their breathing.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Casualty positioning",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "breathing-difficulty-position",
+    "title": "Awake but struggling to breathe",
+    "tags": [
+      "ALLERGIC_REACTION"
+    ],
+    "keywords": [
+      "breathe",
+      "breathing",
+      "asthma",
+      "wheeze",
+      "short of breath",
+      "difficulty"
+    ],
+    "text": "If the person is awake but has difficulty breathing, help them sit upright or lean slightly forward, which is the best position for breathing.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Casualty positioning",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "cpr-no-normal-breathing",
+    "title": "Not breathing normally: start CPR",
+    "tags": [
+      "NOT_BREATHING"
+    ],
+    "keywords": [
+      "cpr",
+      "not breathing",
+      "stopped breathing",
+      "cardiac arrest",
+      "heart",
+      "collapse",
+      "compressions"
+    ],
+    "text": "If an unresponsive person is not breathing normally, treat it as cardiac arrest and get emergency help immediately. If you are unable or unwilling to give conventional CPR (with rescue breaths) to an adult or child, give compression-only CPR.",
+    "donts": [],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Assessment; Education - effectiveness on casualty outcomes",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "medication-assist",
+    "title": "Medicine: only help with the patient's own prescribed medicine",
+    "tags": [
+      "ALLERGIC_REACTION"
+    ],
+    "keywords": [
+      "medicine",
+      "medication",
+      "epinephrine",
+      "epipen",
+      "auto-injector",
+      "inhaler",
+      "asthma",
+      "aspirin",
+      "chest pain",
+      "allergy",
+      "anaphylaxis",
+      "drug"
+    ],
+    "text": "A first aider generally should not give medicine. You may help the patient use their own prescribed medicine, for example an epinephrine auto-injector for a severe allergic reaction, a bronchodilator (inhaler) for asthma, or aspirin or nitroglycerin for suspected heart-related chest pain. Rules differ by country, so follow local rules and the instructions of emergency or infirmary staff.",
+    "donts": [
+      {
+        "id": "no-medicine",
+        "text": "Do not give the patient medicine yourself. You may only help them use their own prescribed medicine."
+      }
+    ],
+    "source": {
+      "name": "IFRC International first aid and resuscitation guidelines 2016",
+      "section": "General approach - Medication administration",
+      "url": "https://www.ifrc.org/sites/default/files/2021-06/First-Aid-2016-Guidelines_EN.pdf"
+    }
+  },
+  {
+    "id": "icrc-unresponsive",
+    "title": "Unresponsive person",
+    "tags": [
+      "UNCONSCIOUS"
+    ],
+    "keywords": [
+      "unresponsive",
+      "unconscious",
+      "not waking",
+      "passed out",
+      "collapsed",
+      "head injury",
+      "hit head",
+      "fell",
+      "fall"
+    ],
+    "text": "Check if the person is breathing by gently tilting the head backwards and looking, listening and feeling for breaths. Place them in a stable position on their side with the head tilted gently backwards so they can breathe and fluids such as blood, saliva or vomit can drain from the mouth. If you suspect a traumatic injury, try to limit the movement of their head and neck and keep their spine as straight as possible. Cover the person.",
+    "donts": [
+      {
+        "id": "avoid-head-neck",
+        "text": "If a traumatic injury is suspected, avoid moving the head and neck more than necessary, and keep the spine as straight as possible."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.6-7 When the person is unresponsive",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-seizure",
+    "title": "Seizure",
+    "tags": [],
+    "keywords": [
+      "seizure",
+      "convulsion",
+      "convulsing",
+      "epilepsy",
+      "epileptic",
+      "shaking",
+      "fit"
+    ],
+    "text": "Make the scene safe so neither you nor the person is injured. Let the seizure run its course. If possible, use a blanket, clothing or soft material to protect their head. When it is over, place the person on their side with the head tilted gently backwards so fluids can drain from the mouth, and cover them.",
+    "donts": [
+      {
+        "id": "seizure-restrain",
+        "text": "Do not restrain a person who is having a seizure, because this may injure you or them."
+      },
+      {
+        "id": "seizure-mouth",
+        "text": "Do not put anything in the mouth of a person who is having a seizure."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.8 If the person has a seizure",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-bleeding",
+    "title": "Heavy bleeding",
+    "tags": [
+      "BLEEDING"
+    ],
+    "keywords": [
+      "bleeding",
+      "blood",
+      "bleed",
+      "cut",
+      "wound",
+      "stab",
+      "hemorrhage",
+      "gash"
+    ],
+    "text": "Get the person to press on the wound, or press on it yourself with a clean cloth. If the wound is deep, pack it with the cleanest material you have while pressing directly on the bleeding site. Then replace hand pressure with a tight compressive bandage. If blood soaks through, add a second dressing and compressive bandage on top and press firmly. Cover the person and keep them warm.",
+    "donts": [
+      {
+        "id": "bleed-dressing",
+        "text": "If blood soaks through the dressing, do not remove it. Add another on top, because removing it can dislodge clots that have formed."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.9-10 When the person is bleeding heavily",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-tourniquet",
+    "title": "Tourniquet for heavy limb bleeding",
+    "tags": [],
+    "keywords": [
+      "tourniquet",
+      "limb",
+      "arm",
+      "leg",
+      "amputat",
+      "severed",
+      "spurting",
+      "won't stop",
+      "wont stop",
+      "soaked"
+    ],
+    "text": "In an unsafe location, if heavy bleeding is from a limb, help the person apply a tourniquet high above the injury, and move them to a safe place. In a safe location, if a limb is still bleeding heavily after pressure and a compressive bandage, apply a tourniquet 6 cm above the injury. If that does not stop the bleeding, apply another tourniquet above the first until it stops. The ICRC points readers to its separate guidance on applying tourniquets.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.9-10 When the person is bleeding heavily",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-embedded-object",
+    "title": "Object stuck in the body, or bleeding from neck, armpit or groin",
+    "tags": [],
+    "keywords": [
+      "embedded",
+      "stuck",
+      "impaled",
+      "object in",
+      "nail",
+      "glass",
+      "knife",
+      "neck",
+      "armpit",
+      "groin"
+    ],
+    "text": "If something is embedded in a limb, put compresses or a clean cloth around the object to hold it still, and apply a compressive bandage without removing the object. If bleeding is from the neck, armpit or groin, use the same steps; a tourniquet is very hard to apply in these places, so packing the wound correctly and using a compressive dressing is important.",
+    "donts": [
+      {
+        "id": "no-remove-object",
+        "text": "Do not remove an object that is stuck in the body."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.12 If something is embedded in the limb",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-amputation",
+    "title": "Amputated limb or body part",
+    "tags": [],
+    "keywords": [
+      "amputat",
+      "severed",
+      "cut off",
+      "finger",
+      "toe"
+    ],
+    "text": "Control the bleeding with the normal steps. Seal the amputated part in a plastic bag and, if possible, keep the bag in a cool container. Gently cover the stump with sterile gauze or a dressing moistened with saline. If it is safe, ask someone to search the scene for the missing part.",
+    "donts": [
+      {
+        "id": "no-ice-direct",
+        "text": "Do not place an amputated part directly on ice or a cold pack."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.11 If the limb is amputated",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-fracture",
+    "title": "Suspected broken bone",
+    "tags": [],
+    "keywords": [
+      "fracture",
+      "broken",
+      "bone",
+      "splint",
+      "deformed",
+      "can't move",
+      "cant move",
+      "neck",
+      "snap"
+    ],
+    "text": "For a limb, gently position it in a straight line so it can be immobilized, then immobilize it to reduce pain and limit further harm. Check for swelling or a bluish colour of the limb and make sure the splint is not causing pain; if you see these, loosen the splint. For an open fracture, position the limb straight, put a bandage on the wound and immobilize the limb. For a suspected neck fracture, gently immobilize the head and keep the body horizontal and straight.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.13-14 When the person has a fracture",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-wound",
+    "title": "Wound care",
+    "tags": [],
+    "keywords": [
+      "wound",
+      "cut",
+      "scrape",
+      "abrasion",
+      "laceration",
+      "dirty",
+      "infected",
+      "scratch"
+    ],
+    "text": "Clean the wound with clean liquids, with or without soap, cover it with a clean cloth and keep watching it. If the wound is large, dirty or infected, clean it, cover it and get the person to further care.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.15 When the person has a wound",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-abdominal-wound",
+    "title": "Abdominal wound",
+    "tags": [],
+    "keywords": [
+      "abdomen",
+      "abdominal",
+      "stomach",
+      "belly",
+      "intestine",
+      "organs",
+      "stab"
+    ],
+    "text": "Help the person lie in a comfortable position, for example with legs bent. Cover the wound with a clean, wet cloth and get them to further care.",
+    "donts": [
+      {
+        "id": "no-push-organs",
+        "text": "Do not push organs back inside the abdomen."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.16 If it is an abdominal wound",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-chest-wound",
+    "title": "Sucking chest wound",
+    "tags": [],
+    "keywords": [
+      "chest wound",
+      "sucking",
+      "chest",
+      "lung",
+      "gunshot",
+      "stab"
+    ],
+    "text": "Cover the wound with plastic or similar material and attach it to the body along three sides only, so the dressing is not completely sealed. Help the person lie in a comfortable position, for example half-seated, and get them to further care.",
+    "donts": [
+      {
+        "id": "no-seal-chest",
+        "text": "Do not seal a chest wound dressing on all sides; attach it along three sides only."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.17 If it is a sucking chest wound",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-burn",
+    "title": "Burns",
+    "tags": [],
+    "keywords": [
+      "burn",
+      "burned",
+      "scald",
+      "hot water",
+      "fire",
+      "blister"
+    ],
+    "text": "Cool the burn, for example under clean running water, for as long as possible, and stop when the person is no longer in pain or starts to feel cold. Cover it with a clean, loose material such as cling film or a plastic bag. Seek further care if the burn is bigger than the palm of the person's hand, is on a sensitive area such as the face, genitals or joints, if the pain persists, or if infection develops. If the person is a child, always seek further care.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.19 When the person has a burn",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-heat",
+    "title": "Sunstroke",
+    "tags": [],
+    "keywords": [
+      "sunstroke",
+      "heat stroke",
+      "heatstroke",
+      "overheated",
+      "too hot",
+      "heat",
+      "sun",
+      "flushed"
+    ],
+    "text": "Move the person to a shaded place. Help them cool down, for example by fanning them or putting a cold, wet cloth on the face, around the neck, under the armpits and on the inner thighs. Get them to drink clean liquids if they are fully responsive, and get them to further care if needed.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.20 When the person has sunstroke; p.4 In all situations",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-cold",
+    "title": "Extreme cold (hypothermia)",
+    "tags": [],
+    "keywords": [
+      "hypothermia",
+      "freezing",
+      "very cold",
+      "shivering",
+      "cold"
+    ],
+    "text": "Help the person warm up by covering them and protecting them from the elements. Replace wet clothes promptly with dry clothing. Offer clean, warm liquids if they are fully responsive. Monitor them and get them to further care if needed.",
+    "donts": [
+      {
+        "id": "no-rub-warm",
+        "text": "Do not try to warm a person with hypothermia by rubbing their body."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.21 If the person is suffering from extreme cold",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-fever",
+    "title": "Fever",
+    "tags": [],
+    "keywords": [
+      "fever",
+      "high temperature",
+      "feverish",
+      "burning up"
+    ],
+    "text": "Place the person in a ventilated place and help them cool down, for example by fanning them or wiping their face with a wet cloth. Monitor them, get them to drink clean liquids if they are fully responsive, and get them to further care if needed.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.21 If the person has a fever",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-diarrhoea",
+    "title": "Diarrhoea",
+    "tags": [],
+    "keywords": [
+      "diarrhea",
+      "diarrhoea",
+      "loose stool",
+      "vomiting",
+      "dehydrated",
+      "dehydration"
+    ],
+    "text": "Wash your hands. Filter and boil water so it is safe to drink. When it has cooled, mix it with sugar and salt, or use oral rehydration salts (ORS) sachets if available, and persuade the person to drink the mixture. Get them to further care if they need it.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.18 When the person has diarrhoea",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-evacuation",
+    "title": "Moving or carrying a person",
+    "tags": [],
+    "keywords": [
+      "carry",
+      "move",
+      "transport",
+      "evacuate",
+      "stretcher",
+      "lift",
+      "bring"
+    ],
+    "text": "Protect your back when lifting: bend your knees and keep your back straight. Reassure and monitor the person during transport, and hand them over to the further care provider.",
+    "donts": [],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.22 When the person needs to be evacuated",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  },
+  {
+    "id": "icrc-psychological",
+    "title": "Emotional distress after a frightening event",
+    "tags": [
+      "MENTAL_HEALTH_CRISIS"
+    ],
+    "keywords": [
+      "panic",
+      "anxious",
+      "anxiety",
+      "crying",
+      "upset",
+      "trauma",
+      "shock",
+      "scared",
+      "hopeless",
+      "suicid",
+      "self-harm",
+      "hurt themselves",
+      "breakdown",
+      "overwhelmed"
+    ],
+    "text": "Look for people who need urgent help, listen and help them calm down, link them with loved ones or other support, and focus on what they need rather than on the incident. Stay calm, speak softly and slowly with simple words, ask open questions, and tell them they are safe only if you are in a safe place. Help them focus on slow, deep breathing. If the reaction is severe, do not leave them alone, and if they have a weapon, make sure they cannot use it. Keep what they tell you private except with their care providers. Professional help is needed if they have thoughts of suicide or self-harm, or cannot carry out usual activities.",
+    "donts": [
+      {
+        "id": "psy-no-pressure",
+        "text": "Do not pressure the person to tell what happened."
+      },
+      {
+        "id": "psy-no-judge",
+        "text": "Do not interrupt, judge or give your personal opinions, and do not say things like 'Pull yourself together' or 'You shouldn't feel that way'."
+      },
+      {
+        "id": "psy-no-false-promise",
+        "text": "Avoid false promises such as 'Everything will be fine'."
+      },
+      {
+        "id": "psy-no-leave",
+        "text": "Do not leave a person alone if their reaction is severe."
+      }
+    ],
+    "source": {
+      "name": "ICRC First Aid in an Emergency (In Brief), January 2025",
+      "section": "p.25-29 Psychological support after a critical incident",
+      "url": "https://icrc.org/en/publication/first-aid-emergency"
+    }
+  }
+]

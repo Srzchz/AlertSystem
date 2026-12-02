@@ -2,7 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { API, api, getToken } from '../api.js';
 import { startAlarm, stopAlarm, unlockAlarm } from '../alarm.js';
+<<<<<<< HEAD
 import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtTime } from '../labels.js';
+=======
+import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, timeAgo } from '../labels.js';
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 import AlertPopup from '../components/AlertPopup.jsx';
 import MapView from '../components/MapView.jsx';
 
@@ -56,6 +60,12 @@ export default function Dashboard() {
   }
 
   const active = incidents.filter((i) => !['RESOLVED', 'CANCELLED'].includes(i.status));
+<<<<<<< HEAD
+=======
+  const waiting = active.filter((i) => i.status === 'PENDING').length;
+  const today = new Date().toDateString();
+  const resolvedToday = incidents.filter((i) => i.status === 'RESOLVED' && new Date(i.createdAt).toDateString() === today).length;
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 
   return (
     <>
@@ -66,7 +76,21 @@ export default function Dashboard() {
         </div>
       )}
       <div className="page">
+<<<<<<< HEAD
         <h1>Live alerts ({active.length})</h1>
+=======
+        <div className="page-head">
+          <div>
+            <h1>Live alerts</h1>
+            <div className="meta">New SOS messages appear here instantly.</div>
+          </div>
+          <div className="stats">
+            <div className="stat alert"><b>{waiting}</b><span>Waiting for response</span></div>
+            <div className="stat gold"><b>{active.length - waiting}</b><span>In progress</span></div>
+            <div className="stat"><b>{resolvedToday}</b><span>Resolved today</span></div>
+          </div>
+        </div>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
         {error && <p className="error" role="alert">{error}</p>}
         <div className="dash">
           <div className="side">
@@ -74,6 +98,7 @@ export default function Dashboard() {
             {active.map((i) => (
               <div key={i._id} className={`card ${i.status === 'PENDING' ? 'pending' : ''} ${selectedId === i._id ? 'selected' : ''}`}
                    onClick={() => setSelectedId(i._id)}>
+<<<<<<< HEAD
                 <h3>{CATEGORY_LABELS[i.category]} <span className={`pill ${i.status}`}>{STATUS_LABELS[i.status]}</span></h3>
                 <div className="meta">{fmtTime(i.createdAt)} | {PATIENT_STATUS_LABELS[i.patientStatus]}</div>
                 <div>{i.location?.description || (i.location?.lat != null ? 'Pinned on map' : 'No location')}</div>
@@ -83,6 +108,18 @@ export default function Dashboard() {
                       Mark {STATUS_LABELS[NEXT_STATUS[i.status]].toLowerCase()}
                     </button>
                   </p>
+=======
+                <div className="card-top">
+                  <h3>{CATEGORY_LABELS[i.category]}</h3>
+                  <span className={`pill ${i.status}`}>{STATUS_LABELS[i.status]}</span>
+                </div>
+                <div className="meta">{timeAgo(i.createdAt)} &middot; {PATIENT_STATUS_LABELS[i.patientStatus]}</div>
+                <div className="where">{i.location?.description || (i.location?.lat != null ? 'Pinned on map' : 'No location')}</div>
+                {NEXT_STATUS[i.status] && (
+                  <button className="btn primary block" onClick={(e) => { e.stopPropagation(); setStatus(i._id, NEXT_STATUS[i.status]); }}>
+                    Mark {STATUS_LABELS[NEXT_STATUS[i.status]].toLowerCase()}
+                  </button>
+>>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
                 )}
               </div>
             ))}
