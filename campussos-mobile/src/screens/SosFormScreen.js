@@ -24,6 +24,7 @@ export default function SosFormScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const scrollRef = useRef(null);
+  const phoneRef = useRef(null);
 
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
@@ -120,10 +121,10 @@ export default function SosFormScreen({ route, navigation }) {
         <Input
           icon="person-outline" label="Your name" placeholder="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((x) => ({ ...x, name: undefined })); }}
           autoComplete="name" textContentType="name" returnKeyType="next" error={errors.name}
-          blurOnSubmit={false}
+          onSubmitEditing={() => phoneRef.current?.focus()} blurOnSubmit={false}
         />
         <Input
-          icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
+          inputRef={phoneRef} icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
           keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
         />
 
