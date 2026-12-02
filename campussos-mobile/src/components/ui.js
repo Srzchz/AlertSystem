@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radius, shadow } from '../theme';
@@ -21,17 +21,27 @@ export function Button({ title, onPress, busy, disabled, variant = 'primary', ic
   );
 }
 
+// Android was moving focus from the tapped field on to the next ones by itself (name -> phone -> ... -> last field),
+// so nobody could type. Remember which field the person actually touched and hand focus back if another one grabs it.
+const touched = { input: null, bounces: 0 };
+
 // Text field. Takes a label and an error message, and an `inputRef` so forms can jump to the next field.
 export function Input({ icon, secure, multiline, style, label, error, inputRef, onFocus, onBlur, ...rest }) {
   const [focus, setFocus] = useState(false);
   const [show, setShow] = useState(false);
+  const localRef = useRef(null);
+  const setRefs = (node) => {
+    localRef.current = node;
+    if (typeof inputRef === 'function') inputRef(node);
+    else if (inputRef) inputRef.current = node;
+  };
   return (
     <View style={[ui.group, style]}>
       {!!label && <Text style={ui.label}>{label}</Text>}
-      <View style={[ui.field, focus && ui.fieldFocus, !!error && ui.fieldError, multiline && { alignItems: 'flex-start', minHeight: 92 }]}>
+      <View onTouchStart={() => { touched.input = localRef.current; touched.bounces = 0; }} style={[ui.field, focus && ui.fieldFocus, !!error && ui.fieldError, multiline && { alignItems: 'flex-start', minHeight: 92 }]}>
         {!!icon && <Ionicons name={icon} size={20} color={error ? colors.alertDark : focus ? colors.green : colors.muted} style={multiline && { marginTop: 14 }} />}
         <TextInput
-          ref={inputRef}
+          ref={setRefs}
           accessibilityLabel={label || rest.placeholder}
           placeholderTextColor="#8A998D"
           {...rest}
@@ -39,7 +49,15 @@ export function Input({ icon, secure, multiline, style, label, error, inputRef, 
           scrollEnabled={multiline ? false : undefined}
           secureTextEntry={secure && !show}
           style={[ui.input, multiline && { textAlignVertical: 'top', minHeight: 70 }]}
-          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
+          onFocus={(e) => {
+            const want = touched.input;
+            if (Platform.OS === 'android' && want && want !== localRef.current && touched.bounces < 3) {
+              touched.bounces += 1;
+              want.focus(); // not the field the person tapped: give focus back
+              return;
+            }
+            setFocus(true); onFocus?.(e);
+          }}
           onBlur={(e) => { setFocus(false); onBlur?.(e); }}
         />
         {secure && (

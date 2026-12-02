@@ -24,7 +24,6 @@ export default function SosFormScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const scrollRef = useRef(null);
-  const phoneRef = useRef(null);
 
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
@@ -38,15 +37,7 @@ export default function SosFormScreen({ route, navigation }) {
   const [coords, setCoords] = useState(null);
   const [locMsg, setLocMsg] = useState('Finding your location...');
   const [errors, setErrors] = useState({});
-  const [keyboardUp, setKeyboardUp] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  // Fields were jumping around / hiding behind the keyboard, so track it to lay out the Send bar properly
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardUp(true));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardUp(false));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
 
   const findLocation = useCallback(async () => {
     setCoords(null);
@@ -111,7 +102,7 @@ export default function SosFormScreen({ route, navigation }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}>
-      <ScrollView ref={scrollRef} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <ScrollView ref={scrollRef} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="none">
         <View style={s.who}>
           <Ionicons name={forSelf ? 'person' : 'people'} size={18} color={colors.goldInk} />
           <Text style={s.whoText}>{forSelf ? 'You are the patient' : 'You are reporting for someone else'}</Text>
@@ -120,11 +111,10 @@ export default function SosFormScreen({ route, navigation }) {
         <SectionLabel hint="Saved on this phone, so you only type it once">Your contact details</SectionLabel>
         <Input
           icon="person-outline" label="Your name" placeholder="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((x) => ({ ...x, name: undefined })); }}
-          keyboardType="default" autoCapitalize="words" autoComplete="off" importantForAutofill="no" textContentType="name" returnKeyType="next" error={errors.name}
-          onSubmitEditing={() => phoneRef.current?.focus()} blurOnSubmit={false}
+          keyboardType="default" autoCapitalize="words" autoComplete="off" importantForAutofill="no" textContentType="name" returnKeyType="done" error={errors.name}
         />
         <Input
-          inputRef={phoneRef} icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
+          icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
           keyboardType="phone-pad" autoComplete="off" importantForAutofill="no" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
         />
 
@@ -190,9 +180,9 @@ export default function SosFormScreen({ route, navigation }) {
         <Input icon="navigate-outline" value={place} onChangeText={(v) => { setPlace(v); setErrors((x) => ({ ...x, place: undefined })); }} placeholder="Room or landmark, e.g. Gym entrance, 2nd floor" maxLength={200} error={errors.place} />
       </ScrollView>
 
-      <View style={[s.bar, { paddingBottom: keyboardUp ? 12 : insets.bottom + 12 }]}>
+      <View style={[s.bar, { paddingBottom: insets.bottom + 12 }]}>
         <Button title="Send SOS" icon="alert-circle" variant="danger" onPress={send} busy={busy} />
-        {!keyboardUp && <Text style={s.hint}>No internet? We will open a text message to the infirmary instead.</Text>}
+        <Text style={s.hint}>No internet? We will open a text message to the infirmary instead.</Text>
       </View>
     </KeyboardAvoidingView>
   );
