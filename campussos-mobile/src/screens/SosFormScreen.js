@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -110,7 +110,7 @@ export default function SosFormScreen({ route, navigation }) {
   const locState = coords ? 'ok' : locMsg.startsWith('Finding') ? 'wait' : 'off';
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }} behavior="padding" keyboardVerticalOffset={headerHeight}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}>
       <ScrollView ref={scrollRef} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         <View style={s.who}>
           <Ionicons name={forSelf ? 'person' : 'people'} size={18} color={colors.goldInk} />
@@ -120,12 +120,12 @@ export default function SosFormScreen({ route, navigation }) {
         <SectionLabel hint="Saved on this phone, so you only type it once">Your contact details</SectionLabel>
         <Input
           icon="person-outline" label="Your name" placeholder="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((x) => ({ ...x, name: undefined })); }}
-          autoComplete="name" textContentType="name" returnKeyType="next" error={errors.name}
+          keyboardType="default" autoCapitalize="words" autoComplete="off" importantForAutofill="no" textContentType="name" returnKeyType="next" error={errors.name}
           onSubmitEditing={() => phoneRef.current?.focus()} blurOnSubmit={false}
         />
         <Input
           inputRef={phoneRef} icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
-          keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
+          keyboardType="phone-pad" autoComplete="off" importantForAutofill="no" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
         />
 
         <SectionLabel hint="Pick the closest match">What happened?</SectionLabel>
