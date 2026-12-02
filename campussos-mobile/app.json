@@ -1,10 +1,6 @@
 {
   "expo": {
-<<<<<<< HEAD
-    "name": "campussos-mobile",
-=======
     "name": "CampusSOS",
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
     "slug": "campussos-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -15,11 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-<<<<<<< HEAD
-        "backgroundColor": "#E6F4FE",
-=======
         "backgroundColor": "#1B651B",
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,8 +24,4 @@
       "expo-secure-store"
     ]
   }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9

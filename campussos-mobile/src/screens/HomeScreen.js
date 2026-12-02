@@ -1,25 +1,3 @@
-<<<<<<< HEAD
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useAuth } from '../AuthContext';
-import { colors } from '../theme';
-
-export default function HomeScreen({ navigation }) {
-  const { user, logout } = useAuth();
-  return (
-    <View style={s.wrap}>
-      <Text style={s.hello}>Hi, {user.name.split(' ')[0]}. Who needs help?</Text>
-      <TouchableOpacity style={[s.big, { backgroundColor: colors.alert }]} onPress={() => navigation.navigate('SosForm', { forSelf: true })} accessibilityRole="button">
-        <Text style={s.bigText}>SOS: I need help</Text>
-        <Text style={s.bigSub}>I am the patient</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={[s.big, { backgroundColor: colors.amber }]} onPress={() => navigation.navigate('SosForm', { forSelf: false })} accessibilityRole="button">
-        <Text style={s.bigText}>SOS: Someone else needs help</Text>
-        <Text style={s.bigSub}>I am reporting for another person</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={s.row} onPress={() => navigation.navigate('Log')}><Text style={s.rowText}>My incident log</Text></TouchableOpacity>
-      <TouchableOpacity style={s.row} onPress={logout}><Text style={[s.rowText, { color: colors.muted }]}>Log out</Text></TouchableOpacity>
-=======
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -111,21 +89,11 @@ export default function HomeScreen({ navigation }) {
           <Text style={s.infoText}>No internet? The app will open a text message to the infirmary instead.</Text>
         </View>
       </ScrollView>
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
     </View>
   );
 }
 
 const s = StyleSheet.create({
-<<<<<<< HEAD
-  wrap: { flex: 1, padding: 20, backgroundColor: colors.paper },
-  hello: { fontSize: 22, fontWeight: '700', color: colors.ink, marginBottom: 18 },
-  big: { padding: 24, borderRadius: 12, marginBottom: 14 },
-  bigText: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  bigSub: { color: '#fff', opacity: 0.9, marginTop: 4 },
-  row: { padding: 16, backgroundColor: colors.panel, borderRadius: 8, borderWidth: 1, borderColor: colors.line, marginBottom: 10 },
-  rowText: { fontSize: 16, color: colors.ink },
-=======
   header: { backgroundColor: colors.green, paddingHorizontal: 20, paddingBottom: 26, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -150,5 +118,4 @@ const s = StyleSheet.create({
   tileSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   info: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.greenSoft, borderRadius: radius.md, padding: 14, marginTop: 6 },
   infoText: { flex: 1, color: colors.ink, fontSize: 13, lineHeight: 18 },
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 });

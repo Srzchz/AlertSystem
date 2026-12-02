@@ -1,24 +1,4 @@
 import 'dotenv/config';
-<<<<<<< HEAD
-import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
-import User from './models/User.js';
-
-await mongoose.connect(process.env.MONGODB_URI);
-const email = process.env.SEED_RESPONDER_EMAIL;
-if (await User.findOne({ email })) {
-  console.log('Responder already exists:', email);
-} else {
-  await User.create({
-    name: 'Infirmary Nurse',
-    email,
-    role: 'responder',
-    password: await bcrypt.hash(process.env.SEED_RESPONDER_PASSWORD, 10),
-  });
-  console.log('Created responder:', email);
-}
-await mongoose.disconnect();
-=======
 import bcrypt from 'bcryptjs';
 import { supabase, unwrap } from './db.js';
 
@@ -42,4 +22,3 @@ if (existing) {
   }));
   console.log('Created responder:', email);
 }
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9

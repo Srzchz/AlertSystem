@@ -24,12 +24,9 @@ export const STATUS_LABELS = {
   ON_SCENE: 'On scene', RESOLVED: 'Resolved', CANCELLED: 'Cancelled',
 };
 export const labelOf = (list, value) => list.find((o) => o.value === value)?.label || value;
-<<<<<<< HEAD
-=======
 
 export const CATEGORY_ICONS = {
   MEDICAL_EMERGENCY: 'medkit', INJURY: 'bandage', FAINTING: 'pulse',
   ALLERGIC_REACTION: 'warning', MENTAL_HEALTH_CRISIS: 'heart', OTHER: 'ellipsis-horizontal',
 };
 export const CRITICAL_STATUSES = ['UNCONSCIOUS', 'NOT_BREATHING', 'BLEEDING'];
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9

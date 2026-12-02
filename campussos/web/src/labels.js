@@ -25,8 +25,6 @@ export const STATUS_LABELS = {
 };
 export const fmtTime = (d) => (d ? new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
 export const fmtDuration = (sec) => (sec == null ? '-' : sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)}m ${sec % 60}s`);
-<<<<<<< HEAD
-=======
 export const timeAgo = (d) => {
   if (!d) return '';
   const s = Math.max(0, Math.floor((Date.now() - new Date(d)) / 1000));
@@ -41,4 +39,3 @@ export const reporterOf = (i) => ({
   name: i.reporterName || i.reporter?.name || '',
   phone: i.reporterPhone || i.reporter?.phone || '',
 });
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9

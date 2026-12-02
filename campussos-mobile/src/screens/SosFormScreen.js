@@ -1,33 +1,3 @@
-<<<<<<< HEAD
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import * as Location from 'expo-location';
-import * as SMS from 'expo-sms';
-import NetInfo from '@react-native-community/netinfo';
-import { useAuth } from '../AuthContext';
-import { api } from '../api';
-import { INFIRMARY_NUMBER } from '../config';
-import { CATEGORIES, PATIENT_STATUSES, SEXES } from '../data/options';
-import { colors } from '../theme';
-
-function Field({ label, children }) {
-  return <View style={{ marginBottom: 14 }}><Text style={s.label}>{label}</Text>{children}</View>;
-}
-function Dropdown({ value, onChange, items }) {
-  return (
-    <View style={s.pickerBox}>
-      <Picker selectedValue={value} onValueChange={onChange}>
-        {items.map((i) => <Picker.Item key={i.value} label={i.label} value={i.value} />)}
-      </Picker>
-    </View>
-  );
-}
-
-export default function SosFormScreen({ route, navigation }) {
-  const forSelf = route.params.forSelf;
-  const { token } = useAuth();
-=======
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -54,12 +24,10 @@ export default function SosFormScreen({ route, navigation }) {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const scrollRef = useRef(null);
-  const phoneRef = useRef(null);
 
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
   const [patientName, setPatientName] = useState('');
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
   const [category, setCategory] = useState('MEDICAL_EMERGENCY');
   const [patientStatus, setPatientStatus] = useState('CONSCIOUS_BREATHING');
   const [sex, setSex] = useState('UNKNOWN');
@@ -68,28 +36,6 @@ export default function SosFormScreen({ route, navigation }) {
   const [place, setPlace] = useState('');
   const [coords, setCoords] = useState(null);
   const [locMsg, setLocMsg] = useState('Finding your location...');
-<<<<<<< HEAD
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return setLocMsg('Location is off. Describe where you are below.');
-      try {
-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
-        setLocMsg('Location found');
-      } catch {
-        setLocMsg('Could not get GPS. Describe where you are below.');
-      }
-    })();
-  }, []);
-
-  async function send() {
-    if (!coords && !place.trim()) return Alert.alert('Add a location', 'Turn on location or describe where you are.');
-    setBusy(true);
-    const patient = { sex, age: Number(age) || undefined };
-=======
   const [errors, setErrors] = useState({});
   const [keyboardUp, setKeyboardUp] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -139,25 +85,10 @@ export default function SosFormScreen({ route, navigation }) {
     const contact = { name: name.trim(), phone: phone.trim() };
     saveProfile(contact); // remembered on this phone, so next time the form is already filled
     const patient = { name: forSelf ? undefined : patientName.trim() || undefined, sex, age: Number(age) || undefined };
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
     const net = await NetInfo.fetch();
     const online = net.isConnected && net.isInternetReachable !== false;
     try {
       if (!online) throw Object.assign(new Error('offline'), { offline: true });
-<<<<<<< HEAD
-      if (!coords) throw new Error('GPS is needed to send online. Move outside or use SMS.');
-      const incident = await api('/incidents', {
-        method: 'POST', token,
-        body: { forSelf, patient, nature, category, patientStatus, location: { ...coords, description: place } },
-      });
-      navigation.replace('Tips', { category, incidentId: incident._id, via: 'app' });
-    } catch (e) {
-      if (!e.offline) { setBusy(false); return Alert.alert('Could not send alert', e.message); }
-      // Offline fallback: pre-filled SMS to the infirmary
-      const body = ['SOS', category, patientStatus, sex, age || '', coords ? `${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}` : '', place || nature].join('|');
-      if (!(await SMS.isAvailableAsync())) { setBusy(false); return Alert.alert('No connection', `Call the infirmary at ${INFIRMARY_NUMBER}.`); }
-      await SMS.sendSMSAsync([INFIRMARY_NUMBER], body);
-=======
       const incident = await api('/incidents', {
         method: 'POST', deviceId,
         body: { forSelf, reporter: contact, patient, nature, category, patientStatus, location: { ...(coords || {}), description: place.trim() } },
@@ -171,27 +102,10 @@ export default function SosFormScreen({ route, navigation }) {
       if (!(await SMS.isAvailableAsync())) { setBusy(false); return Alert.alert('No connection', `Call the infirmary at ${INFIRMARY_NUMBER}.`); }
       const { result } = await SMS.sendSMSAsync([INFIRMARY_NUMBER], body);
       if (result === 'cancelled') { setBusy(false); return Alert.alert('Text not sent', 'Your alert has not reached the infirmary yet. Tap Send SOS to try again.'); }
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
       navigation.replace('Tips', { category, via: 'sms' });
     }
   }
 
-<<<<<<< HEAD
-  return (
-    <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-      <Text style={s.head}>{forSelf ? 'You are the patient' : 'You are reporting for someone else'}</Text>
-      <Field label="Alert category"><Dropdown value={category} onChange={setCategory} items={CATEGORIES} /></Field>
-      <Field label="Patient status"><Dropdown value={patientStatus} onChange={setPatientStatus} items={PATIENT_STATUSES} /></Field>
-      <Field label="Patient sex"><Dropdown value={sex} onChange={setSex} items={SEXES} /></Field>
-      <Field label="Patient age"><TextInput style={s.input} keyboardType="number-pad" value={age} onChangeText={setAge} placeholder="e.g. 19" maxLength={3} /></Field>
-      <Field label="Nature of the accident or problem"><TextInput style={[s.input, { height: 80 }]} multiline value={nature} onChangeText={setNature} placeholder="e.g. Fell from the stairs, hit head" /></Field>
-      <Field label={`Where are you? (${locMsg})`}><TextInput style={s.input} value={place} onChangeText={setPlace} placeholder="e.g. Gym entrance, 2nd floor hallway" /></Field>
-      <TouchableOpacity style={s.send} onPress={send} disabled={busy} accessibilityRole="button">
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.sendText}>Send SOS</Text>}
-      </TouchableOpacity>
-      <Text style={s.hint}>No internet? The app will open a text message to the infirmary instead.</Text>
-    </ScrollView>
-=======
   const locState = coords ? 'ok' : locMsg.startsWith('Finding') ? 'wait' : 'off';
 
   return (
@@ -206,10 +120,10 @@ export default function SosFormScreen({ route, navigation }) {
         <Input
           icon="person-outline" label="Your name" placeholder="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((x) => ({ ...x, name: undefined })); }}
           autoComplete="name" textContentType="name" returnKeyType="next" error={errors.name}
-          onSubmitEditing={() => phoneRef.current?.focus()} blurOnSubmit={false}
+          blurOnSubmit={false}
         />
         <Input
-          inputRef={phoneRef} icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
+          icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
           keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
         />
 
@@ -280,21 +194,10 @@ export default function SosFormScreen({ route, navigation }) {
         {!keyboardUp && <Text style={s.hint}>No internet? We will open a text message to the infirmary instead.</Text>}
       </View>
     </KeyboardAvoidingView>
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
   );
 }
 
 const s = StyleSheet.create({
-<<<<<<< HEAD
-  wrap: { padding: 18, backgroundColor: colors.paper },
-  head: { fontSize: 18, fontWeight: '700', color: colors.ink, marginBottom: 16 },
-  label: { color: colors.muted, marginBottom: 4 },
-  input: { backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line, borderRadius: 8, padding: 12, fontSize: 16, textAlignVertical: 'top' },
-  pickerBox: { backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.line, borderRadius: 8 },
-  send: { backgroundColor: colors.alert, padding: 18, borderRadius: 10, alignItems: 'center', marginTop: 6 },
-  sendText: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  hint: { color: colors.muted, textAlign: 'center', marginTop: 12 },
-=======
   wrap: { padding: 20, paddingBottom: 40 },
   who: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.goldSoft, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14 },
   whoText: { color: colors.goldInk, fontWeight: '700', fontSize: 14 },
@@ -319,5 +222,4 @@ const s = StyleSheet.create({
   retry: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4 },
   retryText: { color: colors.green, fontWeight: '800', fontSize: 14 },
   locError: { color: colors.alertDark, fontSize: 13, fontWeight: '600', marginTop: -4, marginBottom: 8, marginLeft: 4 },
->>>>>>> de5fbad46b26948e645a1e42cdef845697720ae9
 });
