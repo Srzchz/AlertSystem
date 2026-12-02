@@ -7,6 +7,7 @@ import { Server } from 'socket.io';
 import authRoutes from './routes/auth.js';
 import incidentRoutes from './routes/incidents.js';
 import smsRoutes from './routes/sms.js';
+import firstAidRoutes from './routes/firstAid.js';
 import { DEVICE_RE } from './lib/validate.js';
 import { supabase } from './db.js';
 import { INCIDENT_SELECT } from './models/Incident.js';
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/incidents', incidentRoutes(io));
 app.use('/api/sms', smsRoutes(io));
+app.use('/api/first-aid', firstAidRoutes());
 
 // Express 4 does not catch async errors by itself, so keep a last-resort handler
 app.use((err, _req, res, _next) => {

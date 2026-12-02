@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { io } from 'socket.io-client';
 import { useDevice } from '../DeviceContext';
+import { api } from '../api';
 import { API_URL, INFIRMARY_NUMBER } from '../config';
 import { FIRST_AID } from '../data/firstAid';
 import { STATUS_LABELS } from '../data/options';
@@ -40,6 +41,17 @@ export default function TipsScreen({ route, navigation }) {
   const { category, via, incidentId } = route.params;
   const { deviceId } = useDevice();
   const [status, setStatus] = useState('PENDING');
+  const [ai, setAi] = useState({ loading: via === 'app' && !!incidentId, data: null });
+
+  // AI first-aid tips based on this report (Red Cross / DOH sourced). The general tips below stay as the fallback.
+  useEffect(() => {
+    if (via !== 'app' || !incidentId) return;
+    let alive = true;
+    api(`/first-aid/incident/${incidentId}`, { method: 'POST', deviceId })
+      .then((data) => alive && setAi({ loading: false, data }))
+      .catch(() => alive && setAi({ loading: false, data: null }));
+    return () => { alive = false; };
+  }, [via, deviceId, incidentId]);
 
   // Live status updates ("on the way") when the alert was sent online
   useEffect(() => {
@@ -68,6 +80,36 @@ export default function TipsScreen({ route, navigation }) {
       )}
 
       <Button title="Call the infirmary" icon="call" variant="outline" onPress={() => Linking.openURL(`tel:${INFIRMARY_NUMBER}`)} style={{ marginTop: 14 }} />
+
+      {via === 'app' && !!incidentId && (
+        <>
+          <Text style={s.head}>First-aid guidance for your report</Text>
+          {ai.loading && <ActivityIndicator color={colors.green} style={{ marginVertical: 12 }} />}
+          {!!ai.data?.urgentNotice && <Text style={s.urgent}>{ai.data.urgentNotice}</Text>}
+          {!!ai.data?.answer && <Text style={s.aiAnswer}>{ai.data.answer}</Text>}
+          {ai.data?.steps?.map((tip, i) => (
+            <View key={i} style={s.tip}>
+              <View style={s.num}><Text style={s.numText}>{i + 1}</Text></View>
+              <Text style={s.tipText}>{tip}</Text>
+            </View>
+          ))}
+          {!!ai.data?.avoid?.length && (
+            <View style={s.avoidBox}>
+              <Text style={s.avoidHead}>Do NOT</Text>
+              {ai.data.avoid.map((a, i) => (
+                <View key={i} style={s.avoidRow}>
+                  <Ionicons name="close-circle" size={20} color={colors.alertDark} />
+                  <Text style={s.avoidText}>{a}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          {!!ai.data?.sources?.length && (
+            <Text style={s.sourceNote}>Sources: {[...new Set(ai.data.sources.map((x) => x.name))].join('; ')}</Text>
+          )}
+          <Button title="Ask the first-aid assistant" icon="chatbubbles" variant="gold" onPress={() => navigation.navigate('FirstAidChat', { incidentId })} style={{ marginTop: 4 }} />
+        </>
+      )}
 
       <Text style={s.head}>Do this while you wait</Text>
       {FIRST_AID[category].map((tip, i) => (
@@ -103,6 +145,13 @@ const s = StyleSheet.create({
   num: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   numText: { fontWeight: '800', color: colors.ink, fontSize: 15 },
   tipText: { flex: 1, fontSize: 17, color: colors.ink, lineHeight: 24 },
+  urgent: { color: colors.alertDark, fontWeight: '800', fontSize: 16, marginBottom: 10 },
+  aiAnswer: { fontSize: 16, color: colors.ink, lineHeight: 23, marginBottom: 12 },
+  avoidBox: { backgroundColor: colors.alertSoft, borderRadius: radius.md, padding: 14, marginBottom: 12 },
+  avoidHead: { color: colors.alertDark, fontWeight: '800', fontSize: 14, letterSpacing: 0.8, marginBottom: 8 },
+  avoidRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginBottom: 6 },
+  avoidText: { flex: 1, fontSize: 16, color: colors.ink, lineHeight: 22 },
+  sourceNote: { fontSize: 12, color: colors.muted, marginBottom: 12 },
   note: { flexDirection: 'row', gap: 8, marginVertical: 14, alignItems: 'flex-start' },
   noteText: { flex: 1, color: colors.muted, fontSize: 13, lineHeight: 18 },
 });
