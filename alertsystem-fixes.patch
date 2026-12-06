@@ -1,0 +1,2408 @@
+diff --git a/campussos-mobile/App.js b/campussos-mobile/App.js
+index 2e536d8..d05dad3 100644
+--- a/campussos-mobile/App.js
++++ b/campussos-mobile/App.js
+@@ -1,12 +1,10 @@
+ import React from 'react';
+-import { ActivityIndicator, View } from 'react-native';
+ import { StatusBar } from 'expo-status-bar';
+ import { SafeAreaProvider } from 'react-native-safe-area-context';
+ import { NavigationContainer } from '@react-navigation/native';
+ import { createNativeStackNavigator } from '@react-navigation/native-stack';
+-import { AuthProvider, useAuth } from './src/AuthContext';
++import { DeviceProvider } from './src/DeviceContext';
+ import { colors } from './src/theme';
+-import LoginScreen from './src/screens/LoginScreen';
+ import HomeScreen from './src/screens/HomeScreen';
+ import SosFormScreen from './src/screens/SosFormScreen';
+ import TipsScreen from './src/screens/TipsScreen';
+@@ -22,36 +20,21 @@ const headerOptions = {
+   contentStyle: { backgroundColor: colors.paper },
+ };
+ 
+-function Routes() {
+-  const { user, loading } = useAuth();
+-  if (loading) {
+-    return <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.green }}><ActivityIndicator size="large" color={colors.gold} /></View>;
+-  }
+-  return (
+-    <Stack.Navigator screenOptions={headerOptions}>
+-      {!user ? (
+-        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false, title: 'CampusSOS' }} />
+-      ) : (
+-        <>
+-          <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'CampusSOS' }} />
+-          <Stack.Screen name="SosForm" component={SosFormScreen} options={{ title: 'Emergency details' }} />
+-          <Stack.Screen name="Tips" component={TipsScreen} options={{ title: 'Help is on the way', headerBackVisible: false }} />
+-          <Stack.Screen name="Log" component={LogScreen} options={{ title: 'My incident log' }} />
+-        </>
+-      )}
+-    </Stack.Navigator>
+-  );
+-}
+-
+ export default function App() {
+   return (
+     <SafeAreaProvider>
+       <StatusBar style="light" />
+-      <AuthProvider>
++      <DeviceProvider>
+         <NavigationContainer>
+-          <Routes />
++          {/* No login: the app opens straight on the SOS screen */}
++          <Stack.Navigator screenOptions={headerOptions}>
++            <Stack.Screen name="Home" component={HomeScreen} options={{ headerShown: false, title: 'CampusSOS' }} />
++            <Stack.Screen name="SosForm" component={SosFormScreen} options={{ title: 'Emergency details' }} />
++            <Stack.Screen name="Tips" component={TipsScreen} options={{ title: 'Help is on the way', headerBackVisible: false }} />
++            <Stack.Screen name="Log" component={LogScreen} options={{ title: 'My incident log' }} />
++          </Stack.Navigator>
+         </NavigationContainer>
+-      </AuthProvider>
++      </DeviceProvider>
+     </SafeAreaProvider>
+   );
+ }
+diff --git a/campussos-mobile/package-lock.json b/campussos-mobile/package-lock.json
+index 826bb86..15bb364 100644
+--- a/campussos-mobile/package-lock.json
++++ b/campussos-mobile/package-lock.json
+@@ -11,9 +11,11 @@
+         "@expo/vector-icons": "^15.0.2",
+         "@react-native-community/netinfo": "12.0.1",
+         "@react-native-picker/picker": "2.11.4",
++        "@react-navigation/elements": "^2.9.46",
+         "@react-navigation/native": "^7.5.1",
+         "@react-navigation/native-stack": "^7.21.0",
+         "expo": "~58.0.19",
++        "expo-crypto": "~58.0.7",
+         "expo-location": "~58.0.19",
+         "expo-secure-store": "~58.0.2",
+         "expo-sms": "~58.0.2",
+@@ -1278,9 +1280,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1294,9 +1293,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1596,9 +1592,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1615,9 +1608,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1634,9 +1624,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1653,9 +1640,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MIT",
+       "optional": true,
+       "os": [
+@@ -1924,17 +1908,16 @@
+       }
+     },
+     "node_modules/@react-navigation/core": {
+-      "version": "7.24.0",
+-      "resolved": "https://registry.npmjs.org/@react-navigation/core/-/core-7.24.0.tgz",
+-      "integrity": "sha512-PPMHGSgLB65eqWOBHeD/nGyzGJV3rcZ5sZbsCXlaC37HnLmwTEjB4CaOQn8CBVVv/Sc0Kl/W5dpPLls9Stk2WA==",
++      "version": "7.25.0",
++      "resolved": "https://registry.npmjs.org/@react-navigation/core/-/core-7.25.0.tgz",
++      "integrity": "sha512-LL3ivnErFci5TDWOQzxmORo5++RXfVt0fmkaDCIUuB2MjlXBkCIbJ8olB/C9FC6wn2bZHvou772YGYf+XilCmw==",
+       "license": "MIT",
+       "dependencies": {
+-        "@react-navigation/routers": "^7.6.5",
++        "@react-navigation/routers": "^7.6.6",
+         "escape-string-regexp": "^4.0.0",
+         "fast-deep-equal": "^3.1.3",
+-        "react-is": "^19.1.0",
+-        "use-latest-callback": "^0.2.4",
+-        "use-sync-external-store": "^1.5.0"
++        "react-is": "^19.3.1",
++        "use-latest-callback": "^0.2.4"
+       },
+       "peerDependencies": {
+         "react": ">= 18.2.0"
+@@ -1959,18 +1942,18 @@
+       "license": "MIT"
+     },
+     "node_modules/@react-navigation/elements": {
+-      "version": "2.9.45",
+-      "resolved": "https://registry.npmjs.org/@react-navigation/elements/-/elements-2.9.45.tgz",
+-      "integrity": "sha512-r64qCgjA6asQo4Zlv2lAl68ARkfPbV+BNRm3n9JlMoFr4Ma2A+92Z+sWT1coJRoSXkAwVNb70+LjpM6fo6/D4A==",
++      "version": "2.9.46",
++      "resolved": "https://registry.npmjs.org/@react-navigation/elements/-/elements-2.9.46.tgz",
++      "integrity": "sha512-jRu3EnJDesK2cAB7Sd02825ZwRL3tgG7FLBWG7hpPdxTAopu2aAMK7omPBgWuaGdp37eFusJGwTy6E6j6msWcw==",
+       "license": "MIT",
+       "dependencies": {
+         "color": "^4.2.3",
+         "use-latest-callback": "^0.2.4",
+-        "use-sync-external-store": "^1.5.0"
++        "use-sync-external-store": "^1.7.0"
+       },
+       "peerDependencies": {
+         "@react-native-masked-view/masked-view": ">= 0.2.0",
+-        "@react-navigation/native": "^7.5.1",
++        "@react-navigation/native": "^7.5.2",
+         "react": ">= 18.2.0",
+         "react-native": "*",
+         "react-native-safe-area-context": ">= 4.0.0"
+@@ -1982,16 +1965,16 @@
+       }
+     },
+     "node_modules/@react-navigation/native": {
+-      "version": "7.5.1",
+-      "resolved": "https://registry.npmjs.org/@react-navigation/native/-/native-7.5.1.tgz",
+-      "integrity": "sha512-p9xOvhG8q8rq0FPAoh0JC22ALbyRZt7U2uH8XrHRDjvqOEFrumME7szM6LaWW2WctolAVeZAfOTV+pUKULI/kQ==",
++      "version": "7.5.2",
++      "resolved": "https://registry.npmjs.org/@react-navigation/native/-/native-7.5.2.tgz",
++      "integrity": "sha512-eOFZTdETOhqhJdaJ2gHbQchYMkd4bRXCJ2J5Rm8WtNmZYc23/a1N/qOfdClHOpXh6kiLt/rbzY6odoTjQrBWcw==",
+       "license": "MIT",
+       "dependencies": {
+-        "@react-navigation/core": "^7.24.0",
++        "@react-navigation/core": "^7.25.0",
+         "escape-string-regexp": "^4.0.0",
+         "fast-deep-equal": "^3.1.3",
+-        "nanoid": "^3.3.11",
+-        "standard-navigation": "^0.0.8",
++        "nanoid": "^3.3.20",
++        "standard-navigation": "^0.0.9",
+         "use-latest-callback": "^0.2.4"
+       },
+       "peerDependencies": {
+@@ -2031,12 +2014,12 @@
+       }
+     },
+     "node_modules/@react-navigation/routers": {
+-      "version": "7.6.5",
+-      "resolved": "https://registry.npmjs.org/@react-navigation/routers/-/routers-7.6.5.tgz",
+-      "integrity": "sha512-hpvpVFt6wu3U014F/0Qy45VZCErlUvIV8kN1L6HovN5P9OpbXAzFTaRQmG7VW6czg2tSkUL5S3dZA0HIu5QirQ==",
++      "version": "7.6.6",
++      "resolved": "https://registry.npmjs.org/@react-navigation/routers/-/routers-7.6.6.tgz",
++      "integrity": "sha512-h7YSfGDkgsJgivbxUeYS5nw2SXiPT2Y951k3lEnSKUEViaR6xbSOEl3WqPiJPagQCzt89dAM8T/N/NR/t+1uMg==",
+       "license": "MIT",
+       "dependencies": {
+-        "nanoid": "^3.3.11"
++        "nanoid": "^3.3.20"
+       }
+     },
+     "node_modules/@sinclair/typebox": {
+@@ -3071,6 +3054,15 @@
+         }
+       }
+     },
++    "node_modules/expo-crypto": {
++      "version": "58.0.9",
++      "resolved": "https://registry.npmjs.org/expo-crypto/-/expo-crypto-58.0.9.tgz",
++      "integrity": "sha512-+3IFQfHZKpGBxdtKQuCGB24HfnL7ZPq1HAVTjlO5LXwu+cqt4dvgRIDrCs07HPMj+a+ZRQnVrKDbXoo1Yq+PxQ==",
++      "license": "MIT",
++      "peerDependencies": {
++        "expo": "*"
++      }
++    },
+     "node_modules/expo-font": {
+       "version": "58.0.12",
+       "resolved": "https://registry.npmjs.org/expo-font/-/expo-font-58.0.12.tgz",
+@@ -4405,9 +4397,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -4428,9 +4417,6 @@
+       "cpu": [
+         "arm64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -4451,9 +4437,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "glibc"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -4474,9 +4457,6 @@
+       "cpu": [
+         "x64"
+       ],
+-      "libc": [
+-        "musl"
+-      ],
+       "license": "MPL-2.0",
+       "optional": true,
+       "os": [
+@@ -6178,9 +6158,9 @@
+       }
+     },
+     "node_modules/standard-navigation": {
+-      "version": "0.0.8",
+-      "resolved": "https://registry.npmjs.org/standard-navigation/-/standard-navigation-0.0.8.tgz",
+-      "integrity": "sha512-TyVbo7INUDWtsUWDFn8RR7kwR87U0S4xHfLfbbnyeC581TmmyqQ+eM+nPw8rQTSD8QitRVcYfPaSHr/QJiUy1g==",
++      "version": "0.0.9",
++      "resolved": "https://registry.npmjs.org/standard-navigation/-/standard-navigation-0.0.9.tgz",
++      "integrity": "sha512-wPyhORF3kazxGp2lOOBrx5fFPzUNp3psBrKzkSrJRhs8/bk6gjjVrHq5mjz+4FBA9CfFl2zoxiirgEhqv4NOsw==",
+       "license": "MIT",
+       "peerDependencies": {
+         "react": "*"
+diff --git a/campussos-mobile/package.json b/campussos-mobile/package.json
+index dae960a..07ca275 100644
+--- a/campussos-mobile/package.json
++++ b/campussos-mobile/package.json
+@@ -6,9 +6,11 @@
+     "@expo/vector-icons": "^15.0.2",
+     "@react-native-community/netinfo": "12.0.1",
+     "@react-native-picker/picker": "2.11.4",
++    "@react-navigation/elements": "^2.9.46",
+     "@react-navigation/native": "^7.5.1",
+     "@react-navigation/native-stack": "^7.21.0",
+     "expo": "~58.0.19",
++    "expo-crypto": "~58.0.7",
+     "expo-location": "~58.0.19",
+     "expo-secure-store": "~58.0.2",
+     "expo-sms": "~58.0.2",
+diff --git a/campussos-mobile/src/AuthContext.js b/campussos-mobile/src/AuthContext.js
+deleted file mode 100644
+index d40168d..0000000
+--- a/campussos-mobile/src/AuthContext.js
++++ /dev/null
+@@ -1,59 +0,0 @@
+-import React, { createContext, useContext, useEffect, useState } from 'react';
+-import { Platform } from 'react-native';
+-import * as SecureStore from 'expo-secure-store';
+-import { api } from './api';
+-
+-const AuthContext = createContext(null);
+-export const useAuth = () => useContext(AuthContext);
+-
+-// SecureStore does not exist on web, so fall back to localStorage there
+-const store = {
+-  get: async (k) => (Platform.OS === 'web' ? window.localStorage.getItem(k) : SecureStore.getItemAsync(k)),
+-  set: async (k, v) => (Platform.OS === 'web' ? window.localStorage.setItem(k, v) : SecureStore.setItemAsync(k, v)),
+-  del: async (k) => (Platform.OS === 'web' ? window.localStorage.removeItem(k) : SecureStore.deleteItemAsync(k)),
+-};
+-
+-export function AuthProvider({ children }) {
+-  const [session, setSession] = useState(null); // { token, user }
+-  const [loading, setLoading] = useState(true);
+-
+-  useEffect(() => {
+-    (async () => {
+-      try {
+-        const raw = await store.get('session');
+-        if (raw) {
+-          const saved = JSON.parse(raw);
+-          try {
+-            const { user } = await api('/auth/me', { token: saved.token });
+-            setSession({ token: saved.token, user });
+-          } catch (e) {
+-            // Keep the saved login if we are only offline, so SOS still works
+-            if (e.offline) setSession(saved);
+-            else await store.del('session');
+-          }
+-        }
+-      } catch {
+-        // ignore storage errors, user just logs in again
+-      } finally {
+-        setLoading(false);
+-      }
+-    })();
+-  }, []);
+-
+-  async function authenticate(path, body) {
+-    const data = await api(path, { method: 'POST', body });
+-    if (data.user.role !== 'user') throw new Error('Staff accounts use the web dashboard');
+-    await store.set('session', JSON.stringify(data));
+-    setSession(data);
+-  }
+-
+-  const value = {
+-    user: session?.user,
+-    token: session?.token,
+-    loading,
+-    login: (email, password) => authenticate('/auth/login', { email, password }),
+-    register: (form) => authenticate('/auth/register', form),
+-    logout: async () => { await store.del('session'); setSession(null); },
+-  };
+-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+-}
+\ No newline at end of file
+diff --git a/campussos-mobile/src/DeviceContext.js b/campussos-mobile/src/DeviceContext.js
+new file mode 100644
+index 0000000..1ddbd92
+--- /dev/null
++++ b/campussos-mobile/src/DeviceContext.js
+@@ -0,0 +1,62 @@
++import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
++import { ActivityIndicator, Platform, View } from 'react-native';
++import * as SecureStore from 'expo-secure-store';
++import * as Crypto from 'expo-crypto';
++import { colors } from './theme';
++
++// There are no accounts in the app. Each phone keeps:
++//  - deviceId: a random id that ties this phone to its own incident log and live status updates
++//  - profile:  the name and mobile number the infirmary should call, entered once on the SOS form
++const DeviceContext = createContext(null);
++export const useDevice = () => useContext(DeviceContext);
++
++// SecureStore does not exist on web, so fall back to localStorage there
++const store = {
++  get: async (k) => (Platform.OS === 'web' ? window.localStorage.getItem(k) : SecureStore.getItemAsync(k)),
++  set: async (k, v) => (Platform.OS === 'web' ? window.localStorage.setItem(k, v) : SecureStore.setItemAsync(k, v)),
++  del: async (k) => (Platform.OS === 'web' ? window.localStorage.removeItem(k) : SecureStore.deleteItemAsync(k)),
++};
++
++const EMPTY = { name: '', phone: '' };
++
++export function DeviceProvider({ children }) {
++  const [state, setState] = useState({ ready: false, deviceId: null, profile: EMPTY });
++
++  useEffect(() => {
++    (async () => {
++      let deviceId = null;
++      let profile = EMPTY;
++      try {
++        store.del('session').catch(() => {}); // forget the login token from older app versions
++        deviceId = await store.get('deviceId');
++        const raw = await store.get('profile');
++        if (raw) profile = { ...EMPTY, ...JSON.parse(raw) };
++        if (!deviceId) {
++          deviceId = Crypto.randomUUID();
++          await store.set('deviceId', deviceId);
++        }
++      } catch {
++        // Storage failed: keep going with an id for this session so SOS still works
++        deviceId = deviceId || Crypto.randomUUID();
++      }
++      setState({ ready: true, deviceId, profile });
++    })();
++  }, []);
++
++  const value = useMemo(() => ({
++    ...state,
++    saveProfile: async (profile) => {
++      setState((s) => ({ ...s, profile }));
++      try { await store.set('profile', JSON.stringify(profile)); } catch { /* not critical */ }
++    },
++  }), [state]);
++
++  if (!state.ready) {
++    return (
++      <View style={{ flex: 1, justifyContent: 'center', backgroundColor: colors.green }}>
++        <ActivityIndicator size="large" color={colors.gold} />
++      </View>
++    );
++  }
++  return <DeviceContext.Provider value={value}>{children}</DeviceContext.Provider>;
++}
+diff --git a/campussos-mobile/src/api.js b/campussos-mobile/src/api.js
+index 8307a1c..0c799c0 100644
+--- a/campussos-mobile/src/api.js
++++ b/campussos-mobile/src/api.js
+@@ -1,17 +1,25 @@
+ import { API_URL } from './config';
+ 
+-export async function api(path, { method = 'GET', body, token } = {}) {
++const TIMEOUT_MS = 12000;
++
++// A request that hangs on a weak signal is treated like "offline" so the SMS fallback can take over.
++export async function api(path, { method = 'GET', body, deviceId } = {}) {
++  const controller = new AbortController();
++  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+   let res;
+   try {
+     res = await fetch(`${API_URL}/api${path}`, {
+       method,
+-      headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
++      headers: { 'Content-Type': 'application/json', ...(deviceId && { 'X-Device-Id': deviceId }) },
+       body: body ? JSON.stringify(body) : undefined,
++      signal: controller.signal,
+     });
+   } catch {
+     const err = new Error('Cannot reach the server');
+     err.offline = true;
+     throw err;
++  } finally {
++    clearTimeout(timer);
+   }
+   const data = await res.json().catch(() => ({}));
+   if (!res.ok) throw new Error(data.error || 'Request failed');
+diff --git a/campussos-mobile/src/components/ui.js b/campussos-mobile/src/components/ui.js
+index 213064e..e87dc6c 100644
+--- a/campussos-mobile/src/components/ui.js
++++ b/campussos-mobile/src/components/ui.js
+@@ -21,22 +21,34 @@ export function Button({ title, onPress, busy, disabled, variant = 'primary', ic
+   );
+ }
+ 
+-export function Input({ icon, secure, multiline, style, ...rest }) {
++// Text field. Takes a label and an error message, and an `inputRef` so forms can jump to the next field.
++export function Input({ icon, secure, multiline, style, label, error, inputRef, onFocus, onBlur, ...rest }) {
+   const [focus, setFocus] = useState(false);
+   const [show, setShow] = useState(false);
+   return (
+-    <View style={[ui.field, focus && ui.fieldFocus, multiline && { alignItems: 'flex-start', minHeight: 92 }, style]}>
+-      {!!icon && <Ionicons name={icon} size={20} color={focus ? colors.green : colors.muted} style={multiline && { marginTop: 2 }} />}
+-      <TextInput
+-        {...rest} multiline={multiline} secureTextEntry={secure && !show}
+-        placeholderTextColor="#8A998D" style={[ui.input, multiline && { textAlignVertical: 'top', minHeight: 70 }]}
+-        onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
+-      />
+-      {secure && (
+-        <TouchableOpacity onPress={() => setShow(!show)} hitSlop={10} accessibilityLabel={show ? 'Hide password' : 'Show password'}>
+-          <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+-        </TouchableOpacity>
+-      )}
++    <View style={[ui.group, style]}>
++      {!!label && <Text style={ui.label}>{label}</Text>}
++      <View style={[ui.field, focus && ui.fieldFocus, !!error && ui.fieldError, multiline && { alignItems: 'flex-start', minHeight: 92 }]}>
++        {!!icon && <Ionicons name={icon} size={20} color={error ? colors.alertDark : focus ? colors.green : colors.muted} style={multiline && { marginTop: 14 }} />}
++        <TextInput
++          ref={inputRef}
++          accessibilityLabel={label || rest.placeholder}
++          placeholderTextColor="#8A998D"
++          {...rest}
++          multiline={multiline}
++          scrollEnabled={multiline ? false : undefined}
++          secureTextEntry={secure && !show}
++          style={[ui.input, multiline && { textAlignVertical: 'top', minHeight: 70 }]}
++          onFocus={(e) => { setFocus(true); onFocus?.(e); }}
++          onBlur={(e) => { setFocus(false); onBlur?.(e); }}
++        />
++        {secure && (
++          <TouchableOpacity onPress={() => setShow(!show)} hitSlop={12} style={ui.eye} accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'}>
++            <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
++          </TouchableOpacity>
++        )}
++      </View>
++      {!!error && <Text style={ui.error} accessibilityRole="alert">{error}</Text>}
+     </View>
+   );
+ }
+@@ -70,7 +82,12 @@ const ui = StyleSheet.create({
+   btnOutline: { borderWidth: 1.5, borderColor: colors.green },
+   btnDanger: { shadowColor: colors.alert, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6 },
+   btnText: { fontSize: 17, fontWeight: '700' },
+-  field: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 54, marginBottom: 12 },
++  group: { marginBottom: 12 },
++  label: { fontSize: 14, fontWeight: '700', color: colors.ink, marginBottom: 6 },
++  field: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: 14, minHeight: 54 },
++  fieldError: { borderColor: colors.alert, backgroundColor: colors.alertSoft },
++  eye: { padding: 4 },
++  error: { color: colors.alertDark, fontSize: 13, fontWeight: '600', marginTop: 6, marginLeft: 4 },
+   fieldFocus: { borderColor: colors.green, ...shadow, shadowOpacity: 0.08 },
+   input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 12, ...Platform.select({ web: { outlineStyle: 'none' } }) },
+   section: { fontSize: 13, fontWeight: '800', letterSpacing: 0.8, textTransform: 'uppercase', color: colors.green },
+diff --git a/campussos-mobile/src/screens/HomeScreen.js b/campussos-mobile/src/screens/HomeScreen.js
+index 96b803e..924794c 100644
+--- a/campussos-mobile/src/screens/HomeScreen.js
++++ b/campussos-mobile/src/screens/HomeScreen.js
+@@ -1,8 +1,9 @@
+ import React, { useEffect, useRef } from 'react';
+-import { Alert, Animated, Easing, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
++import { Animated, Easing, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+ import { Ionicons } from '@expo/vector-icons';
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+-import { useAuth } from '../AuthContext';
++import { useDevice } from '../DeviceContext';
++import { INFIRMARY_NUMBER } from '../config';
+ import { colors, radius, shadow } from '../theme';
+ 
+ const SIZE = 190;
+@@ -42,12 +43,10 @@ function Tile({ icon, title, sub, onPress, tint, bg }) {
+ }
+ 
+ export default function HomeScreen({ navigation }) {
+-  const { user, logout } = useAuth();
++  const { profile } = useDevice();
+   const insets = useSafeAreaInsets();
+-  const confirmLogout = () => Alert.alert('Log out?', 'You will need to log in again to send an alert.', [
+-    { text: 'Stay logged in', style: 'cancel' },
+-    { text: 'Log out', style: 'destructive', onPress: logout },
+-  ]);
++  const firstName = profile.name.trim().split(' ')[0];
++  const call = () => Linking.openURL(`tel:${INFIRMARY_NUMBER}`);
+ 
+   return (
+     <View style={{ flex: 1, backgroundColor: colors.paper }}>
+@@ -57,11 +56,11 @@ export default function HomeScreen({ navigation }) {
+             <View style={s.brandIcon}><Ionicons name="shield-checkmark" size={18} color={colors.green} /></View>
+             <Text style={s.brandText}>CampusSOS</Text>
+           </View>
+-          <TouchableOpacity style={s.iconBtn} onPress={confirmLogout} accessibilityLabel="Log out" hitSlop={8}>
+-            <Ionicons name="log-out-outline" size={20} color="#fff" />
++          <TouchableOpacity style={s.iconBtn} onPress={call} accessibilityRole="button" accessibilityLabel="Call the infirmary" hitSlop={8}>
++            <Ionicons name="call" size={20} color="#fff" />
+           </TouchableOpacity>
+         </View>
+-        <Text style={s.hello}>Hi, {user.name.split(' ')[0]}</Text>
++        <Text style={s.hello}>{firstName ? `Hi, ${firstName}` : 'Need help?'}</Text>
+         <Text style={s.helloSub}>Stay calm. Help is one tap away.</Text>
+         <View style={s.goldBar} />
+       </View>
+@@ -82,7 +81,7 @@ export default function HomeScreen({ navigation }) {
+ 
+         <Tile icon="people" title="Someone else needs help" sub="Report for another person" tint={colors.goldInk} bg={colors.gold}
+           onPress={() => navigation.navigate('SosForm', { forSelf: false })} />
+-        <Tile icon="time-outline" title="My incident log" sub="See your past alerts and response times" tint={colors.green} bg={colors.greenSoft}
++        <Tile icon="time-outline" title="My incident log" sub="Alerts sent from this phone and response times" tint={colors.green} bg={colors.greenSoft}
+           onPress={() => navigation.navigate('Log')} />
+ 
+         <View style={s.info}>
+diff --git a/campussos-mobile/src/screens/LogScreen.js b/campussos-mobile/src/screens/LogScreen.js
+index 7006e25..e73a1eb 100644
+--- a/campussos-mobile/src/screens/LogScreen.js
++++ b/campussos-mobile/src/screens/LogScreen.js
+@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
+ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+ import { Ionicons } from '@expo/vector-icons';
+ import { useFocusEffect } from '@react-navigation/native';
+-import { useAuth } from '../AuthContext';
++import { useDevice } from '../DeviceContext';
+ import { api } from '../api';
+ import { CATEGORIES, CATEGORY_ICONS, STATUS_LABELS, labelOf } from '../data/options';
+ import { colors, radius, shadow } from '../theme';
+@@ -29,15 +29,15 @@ function Row({ icon, label, value }) {
+ }
+ 
+ export default function LogScreen() {
+-  const { token } = useAuth();
++  const { deviceId } = useDevice();
+   const [items, setItems] = useState(null);
+   const [error, setError] = useState('');
+   const [refreshing, setRefreshing] = useState(false);
+ 
+   const load = useCallback(async () => {
+-    try { setItems(await api('/incidents/mine', { token })); setError(''); }
++    try { setItems(await api('/incidents/mine', { deviceId })); setError(''); }
+     catch (e) { setError(e.offline ? 'You are offline. Connect to see your log.' : e.message); }
+-  }, [token]);
++  }, [deviceId]);
+   useFocusEffect(useCallback(() => { load(); }, [load]));
+ 
+   if (!items && !error) return <ActivityIndicator style={{ marginTop: 40 }} color={colors.green} />;
+@@ -51,7 +51,7 @@ export default function LogScreen() {
+         <View style={s.empty}>
+           <View style={s.emptyIcon}><Ionicons name={error ? 'cloud-offline-outline' : 'document-text-outline'} size={34} color={colors.green} /></View>
+           <Text style={s.emptyTitle}>{error ? 'Cannot load your log' : 'No incidents yet'}</Text>
+-          <Text style={s.emptyText}>{error || 'Alerts you send will be listed here.'}</Text>
++          <Text style={s.emptyText}>{error || 'Alerts you send from this phone will be listed here.'}</Text>
+         </View>
+       }
+       renderItem={({ item: i }) => {
+diff --git a/campussos-mobile/src/screens/LoginScreen.js b/campussos-mobile/src/screens/LoginScreen.js
+deleted file mode 100644
+index a17a3e4..0000000
+--- a/campussos-mobile/src/screens/LoginScreen.js
++++ /dev/null
+@@ -1,134 +0,0 @@
+-import React, { useState } from 'react';
+-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+-import { Ionicons } from '@expo/vector-icons';
+-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+-import { useAuth } from '../AuthContext';
+-import { Button, Input } from '../components/ui';
+-import { colors, radius } from '../theme';
+-
+-const FEATURES = [
+-  ['flash', 'One tap alert to the infirmary'],
+-  ['location', 'Your live location is shared with responders'],
+-  ['chatbubble-ellipses', 'Works by SMS when there is no internet'],
+-];
+-
+-function Brand({ wide }) {
+-  return (
+-    <View style={{ alignItems: 'center' }}>
+-      <View style={s.logo}><Ionicons name="shield-checkmark" size={40} color={colors.green} /></View>
+-      <Text style={s.title}>CampusSOS</Text>
+-      <Text style={s.tag}>Fast help from the campus infirmary</Text>
+-      <View style={s.goldBar} />
+-      {wide && (
+-        <View style={s.features}>
+-          {FEATURES.map(([icon, text]) => (
+-            <View key={text} style={s.feature}>
+-              <View style={s.featureIcon}><Ionicons name={icon} size={18} color={colors.green} /></View>
+-              <Text style={s.featureText}>{text}</Text>
+-            </View>
+-          ))}
+-        </View>
+-      )}
+-    </View>
+-  );
+-}
+-
+-export default function LoginScreen() {
+-  const { login, register } = useAuth();
+-  const insets = useSafeAreaInsets();
+-  const { width } = useWindowDimensions();
+-  const wide = width >= 900;
+-  const [mode, setMode] = useState('login');
+-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
+-  const [error, setError] = useState('');
+-  const [busy, setBusy] = useState(false);
+-  const set = (k) => (v) => setForm({ ...form, [k]: v });
+-  const isLogin = mode === 'login';
+-
+-  async function submit() {
+-    if (busy) return;
+-    setBusy(true);
+-    setError('');
+-    try {
+-      if (isLogin) await login(form.email.trim(), form.password);
+-      else await register({ ...form, email: form.email.trim() });
+-    } catch (e) {
+-      setError(e.message);
+-    } finally {
+-      setBusy(false);
+-    }
+-  }
+-
+-  const fields = (
+-    <View style={s.formInner}>
+-      <Text style={s.head}>{isLogin ? 'Welcome back' : 'Create your account'}</Text>
+-      <Text style={s.sub}>{isLogin ? 'Log in to send an emergency alert' : 'It takes less than a minute'}</Text>
+-
+-      {!isLogin && (
+-        <>
+-          <Input icon="person-outline" placeholder="Full name" value={form.name} onChangeText={set('name')} />
+-          <Input icon="call-outline" placeholder="Mobile number" keyboardType="phone-pad" value={form.phone} onChangeText={set('phone')} />
+-          <Text style={s.helper}>The infirmary uses this to reach you during an emergency.</Text>
+-        </>
+-      )}
+-      <Input icon="mail-outline" placeholder="Email" autoCapitalize="none" keyboardType="email-address" value={form.email} onChangeText={set('email')} returnKeyType="next" />
+-      <Input icon="lock-closed-outline" placeholder="Password (8+ characters)" secure value={form.password} onChangeText={set('password')} returnKeyType="go" onSubmitEditing={submit} />
+-
+-      {!!error && (
+-        <View style={s.error}>
+-          <Ionicons name="alert-circle" size={18} color={colors.alertDark} />
+-          <Text style={s.errorText}>{error}</Text>
+-        </View>
+-      )}
+-
+-      <Button title={isLogin ? 'Log in' : 'Create account'} onPress={submit} busy={busy} style={{ marginTop: 6 }} />
+-      <TouchableOpacity onPress={() => { setMode(isLogin ? 'register' : 'login'); setError(''); }} style={{ paddingVertical: 18 }}>
+-        <Text style={s.link}>{isLogin ? 'No account yet? ' : 'Already have an account? '}<Text style={s.linkBold}>{isLogin ? 'Sign up' : 'Log in'}</Text></Text>
+-      </TouchableOpacity>
+-    </View>
+-  );
+-
+-  // Laptop / tablet landscape: brand panel on the left, form on the right
+-  if (wide) {
+-    return (
+-      <View style={{ flex: 1, flexDirection: 'row' }}>
+-        <View style={s.side}><Brand wide /></View>
+-        <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }}>
+-          <ScrollView contentContainerStyle={s.center} keyboardShouldPersistTaps="handled">{fields}</ScrollView>
+-        </KeyboardAvoidingView>
+-      </View>
+-    );
+-  }
+-
+-  // Phone: green header with a rounded form sheet
+-  return (
+-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.green }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
+-        <View style={{ paddingTop: insets.top + 32, paddingBottom: 48 }}><Brand /></View>
+-        <View style={s.sheet}>{fields}</View>
+-      </ScrollView>
+-    </KeyboardAvoidingView>
+-  );
+-}
+-
+-const s = StyleSheet.create({
+-  side: { flex: 1, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', padding: 40 },
+-  center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
+-  sheet: { flex: 1, alignItems: 'center', backgroundColor: colors.paper, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: 24, paddingTop: 28 },
+-  formInner: { width: '100%', maxWidth: 440 },
+-  logo: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: 'rgba(255,255,255,0.35)' },
+-  title: { fontSize: 32, fontWeight: '800', color: '#fff', marginTop: 14 },
+-  tag: { color: 'rgba(255,255,255,0.85)', fontSize: 15, marginTop: 4, textAlign: 'center' },
+-  goldBar: { width: 48, height: 4, borderRadius: 2, backgroundColor: colors.gold, marginTop: 16 },
+-  features: { marginTop: 36, gap: 14, alignSelf: 'stretch', maxWidth: 360 },
+-  feature: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+-  featureIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+-  featureText: { color: '#fff', fontSize: 15, flexShrink: 1 },
+-  head: { fontSize: 26, fontWeight: '800', color: colors.ink },
+-  sub: { color: colors.muted, marginTop: 4, marginBottom: 22, fontSize: 15 },
+-  helper: { color: colors.muted, fontSize: 13, marginTop: -4, marginBottom: 12, marginLeft: 4 },
+-  error: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.alertSoft, borderRadius: radius.sm, padding: 12, marginBottom: 10 },
+-  errorText: { color: colors.alertDark, flex: 1, fontSize: 14 },
+-  link: { color: colors.muted, textAlign: 'center', fontSize: 15 },
+-  linkBold: { color: colors.green, fontWeight: '800' },
+-});
+diff --git a/campussos-mobile/src/screens/SosFormScreen.js b/campussos-mobile/src/screens/SosFormScreen.js
+index 84a4d15..0cfd9d8 100644
+--- a/campussos-mobile/src/screens/SosFormScreen.js
++++ b/campussos-mobile/src/screens/SosFormScreen.js
+@@ -1,21 +1,34 @@
+-import React, { useEffect, useState } from 'react';
+-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
++import React, { useCallback, useEffect, useRef, useState } from 'react';
++import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+ import { Ionicons } from '@expo/vector-icons';
++import { useHeaderHeight } from '@react-navigation/elements';
+ import { useSafeAreaInsets } from 'react-native-safe-area-context';
+ import * as Location from 'expo-location';
+ import * as SMS from 'expo-sms';
+ import NetInfo from '@react-native-community/netinfo';
+-import { useAuth } from '../AuthContext';
++import { useDevice } from '../DeviceContext';
+ import { api } from '../api';
+ import { INFIRMARY_NUMBER } from '../config';
+ import { CATEGORIES, CATEGORY_ICONS, CRITICAL_STATUSES, PATIENT_STATUSES, SEXES } from '../data/options';
+ import { Button, Chip, Input, SectionLabel } from '../components/ui';
+ import { colors, radius } from '../theme';
+ 
++// Same rule the server uses: digits, spaces, dashes, brackets, optional leading +
++const PHONE_OK = /^\+?[\d\s\-()]{7,20}$/;
++// "|" separates the fields of the offline SMS, so it must not appear inside typed text
++const smsSafe = (t) => (t || '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
++
+ export default function SosFormScreen({ route, navigation }) {
+   const forSelf = route.params.forSelf;
+-  const { token } = useAuth();
++  const { deviceId, profile, saveProfile } = useDevice();
+   const insets = useSafeAreaInsets();
++  const headerHeight = useHeaderHeight();
++  const scrollRef = useRef(null);
++  const phoneRef = useRef(null);
++
++  const [name, setName] = useState(profile.name);
++  const [phone, setPhone] = useState(profile.phone);
++  const [patientName, setPatientName] = useState('');
+   const [category, setCategory] = useState('MEDICAL_EMERGENCY');
+   const [patientStatus, setPatientStatus] = useState('CONSCIOUS_BREATHING');
+   const [sex, setSex] = useState('UNKNOWN');
+@@ -24,42 +37,72 @@ export default function SosFormScreen({ route, navigation }) {
+   const [place, setPlace] = useState('');
+   const [coords, setCoords] = useState(null);
+   const [locMsg, setLocMsg] = useState('Finding your location...');
++  const [errors, setErrors] = useState({});
++  const [keyboardUp, setKeyboardUp] = useState(false);
+   const [busy, setBusy] = useState(false);
+ 
++  // Fields were jumping around / hiding behind the keyboard, so track it to lay out the Send bar properly
+   useEffect(() => {
+-    (async () => {
++    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardUp(true));
++    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardUp(false));
++    return () => { show.remove(); hide.remove(); };
++  }, []);
++
++  const findLocation = useCallback(async () => {
++    setCoords(null);
++    setLocMsg('Finding your location...');
++    try {
+       const { status } = await Location.requestForegroundPermissionsAsync();
+       if (status !== 'granted') return setLocMsg('Location is off. Describe where you are below.');
+-      try {
+-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+-        setLocMsg('Location found');
+-      } catch {
+-        setLocMsg('Could not get GPS. Describe where you are below.');
+-      }
+-    })();
++      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
++      setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
++      setLocMsg('Location found');
++    } catch {
++      setLocMsg('Could not get GPS. Describe where you are below.');
++    }
+   }, []);
++  useEffect(() => { findLocation(); }, [findLocation]);
++
++  function validate() {
++    const e = {};
++    if (!name.trim()) e.name = 'Enter your name so responders know who to look for.';
++    if (!PHONE_OK.test(phone.trim())) e.phone = 'Enter a mobile number the infirmary can call, e.g. 0917 123 4567.';
++    if (!coords && !place.trim()) e.place = 'Turn on location or describe where you are.';
++    return e;
++  }
+ 
+   async function send() {
+-    if (!coords && !place.trim()) return Alert.alert('Add a location', 'Turn on location or describe where you are.');
++    if (busy) return;
++    const e = validate();
++    setErrors(e);
++    if (Object.keys(e).length) {
++      Keyboard.dismiss();
++      if (e.name || e.phone) scrollRef.current?.scrollTo({ y: 0, animated: true });
++      else scrollRef.current?.scrollToEnd({ animated: true });
++      return;
++    }
++
+     setBusy(true);
+-    const patient = { sex, age: Number(age) || undefined };
++    const contact = { name: name.trim(), phone: phone.trim() };
++    saveProfile(contact); // remembered on this phone, so next time the form is already filled
++    const patient = { name: forSelf ? undefined : patientName.trim() || undefined, sex, age: Number(age) || undefined };
+     const net = await NetInfo.fetch();
+     const online = net.isConnected && net.isInternetReachable !== false;
+     try {
+       if (!online) throw Object.assign(new Error('offline'), { offline: true });
+-      if (!coords) throw new Error('GPS is needed to send online. Move outside or use SMS.');
+       const incident = await api('/incidents', {
+-        method: 'POST', token,
+-        body: { forSelf, patient, nature, category, patientStatus, location: { ...coords, description: place } },
++        method: 'POST', deviceId,
++        body: { forSelf, reporter: contact, patient, nature, category, patientStatus, location: { ...(coords || {}), description: place.trim() } },
+       });
+       navigation.replace('Tips', { category, incidentId: incident._id, via: 'app' });
+-    } catch (e) {
+-      if (!e.offline) { setBusy(false); return Alert.alert('Could not send alert', e.message); }
++    } catch (err) {
++      if (!err.offline) { setBusy(false); return Alert.alert('Could not send alert', err.message); }
+       // Offline fallback: pre-filled SMS to the infirmary
+-      const body = ['SOS', category, patientStatus, sex, age || '', coords ? `${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}` : '', place || nature].join('|');
++      const note = [smsSafe(contact.name), smsSafe(place || nature)].filter(Boolean).join(': ');
++      const body = ['SOS', category, patientStatus, sex, age || '', coords ? `${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}` : '', note].join('|');
+       if (!(await SMS.isAvailableAsync())) { setBusy(false); return Alert.alert('No connection', `Call the infirmary at ${INFIRMARY_NUMBER}.`); }
+-      await SMS.sendSMSAsync([INFIRMARY_NUMBER], body);
++      const { result } = await SMS.sendSMSAsync([INFIRMARY_NUMBER], body);
++      if (result === 'cancelled') { setBusy(false); return Alert.alert('Text not sent', 'Your alert has not reached the infirmary yet. Tap Send SOS to try again.'); }
+       navigation.replace('Tips', { category, via: 'sms' });
+     }
+   }
+@@ -67,13 +110,24 @@ export default function SosFormScreen({ route, navigation }) {
+   const locState = coords ? 'ok' : locMsg.startsWith('Finding') ? 'wait' : 'off';
+ 
+   return (
+-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
++    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }} behavior="padding" keyboardVerticalOffset={headerHeight}>
++      <ScrollView ref={scrollRef} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+         <View style={s.who}>
+           <Ionicons name={forSelf ? 'person' : 'people'} size={18} color={colors.goldInk} />
+           <Text style={s.whoText}>{forSelf ? 'You are the patient' : 'You are reporting for someone else'}</Text>
+         </View>
+ 
++        <SectionLabel hint="Saved on this phone, so you only type it once">Your contact details</SectionLabel>
++        <Input
++          icon="person-outline" label="Your name" placeholder="Full name" value={name} onChangeText={(v) => { setName(v); setErrors((x) => ({ ...x, name: undefined })); }}
++          autoComplete="name" textContentType="name" returnKeyType="next" error={errors.name}
++          onSubmitEditing={() => phoneRef.current?.focus()} blurOnSubmit={false}
++        />
++        <Input
++          inputRef={phoneRef} icon="call-outline" label="Your mobile number" placeholder="0917 123 4567" value={phone} onChangeText={(v) => { setPhone(v); setErrors((x) => ({ ...x, phone: undefined })); }}
++          keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" maxLength={20} error={errors.phone}
++        />
++
+         <SectionLabel hint="Pick the closest match">What happened?</SectionLabel>
+         <View style={s.grid}>
+           {CATEGORIES.map((c) => {
+@@ -99,6 +153,9 @@ export default function SosFormScreen({ route, navigation }) {
+         </View>
+ 
+         <SectionLabel hint="Optional, but it helps responders prepare">Patient details</SectionLabel>
++        {!forSelf && (
++          <Input icon="person-outline" placeholder="Patient name, if you know it" value={patientName} onChangeText={setPatientName} autoCapitalize="words" maxLength={80} />
++        )}
+         <View style={s.seg}>
+           {SEXES.map((o) => {
+             const on = sex === o.value;
+@@ -110,8 +167,8 @@ export default function SosFormScreen({ route, navigation }) {
+             );
+           })}
+         </View>
+-        <Input icon="calendar-outline" keyboardType="number-pad" value={age} onChangeText={setAge} placeholder="Age (e.g. 19)" maxLength={3} />
+-        <Input icon="create-outline" multiline value={nature} onChangeText={setNature} placeholder="What happened? e.g. Fell from the stairs, hit head" />
++        <Input icon="calendar-outline" keyboardType="number-pad" value={age} onChangeText={(v) => setAge(v.replace(/[^0-9]/g, ''))} placeholder="Age (e.g. 19)" maxLength={3} />
++        <Input icon="create-outline" multiline value={nature} onChangeText={setNature} placeholder="What happened? e.g. Fell from the stairs, hit head" maxLength={500} />
+ 
+         <SectionLabel hint="Responders will use your pin and this description">Where are you?</SectionLabel>
+         <View style={[s.loc, locState === 'ok' && s.locOk, locState === 'off' && s.locOff]}>
+@@ -123,16 +180,21 @@ export default function SosFormScreen({ route, navigation }) {
+             <Text style={s.locSub}>
+               {locState === 'ok' ? `Accurate to about ${Math.round(coords.accuracy || 0)} m` : locState === 'wait' ? 'This can take a few seconds' : locMsg}
+             </Text>
++            {locState === 'off' && (
++              <TouchableOpacity onPress={findLocation} style={s.retry} accessibilityRole="button" hitSlop={8}>
++                <Text style={s.retryText}>Try again</Text>
++              </TouchableOpacity>
++            )}
+           </View>
+         </View>
+-        <Input icon="navigate-outline" value={place} onChangeText={setPlace} placeholder="Room or landmark, e.g. Gym entrance, 2nd floor" />
++        <Input icon="navigate-outline" value={place} onChangeText={(v) => { setPlace(v); setErrors((x) => ({ ...x, place: undefined })); }} placeholder="Room or landmark, e.g. Gym entrance, 2nd floor" maxLength={200} error={errors.place} />
+       </ScrollView>
+ 
+-      <View style={[s.bar, { paddingBottom: insets.bottom + 12 }]}>
++      <View style={[s.bar, { paddingBottom: keyboardUp ? 12 : insets.bottom + 12 }]}>
+         <Button title="Send SOS" icon="alert-circle" variant="danger" onPress={send} busy={busy} />
+-        <Text style={s.hint}>No internet? We will open a text message to the infirmary instead.</Text>
++        {!keyboardUp && <Text style={s.hint}>No internet? We will open a text message to the infirmary instead.</Text>}
+       </View>
+-    </View>
++    </KeyboardAvoidingView>
+   );
+ }
+ 
+@@ -158,4 +220,7 @@ const s = StyleSheet.create({
+   locSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
+   bar: { backgroundColor: '#fff', paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line },
+   hint: { color: colors.muted, textAlign: 'center', fontSize: 12, marginTop: 8 },
++  retry: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 4 },
++  retryText: { color: colors.green, fontWeight: '800', fontSize: 14 },
++  locError: { color: colors.alertDark, fontSize: 13, fontWeight: '600', marginTop: -4, marginBottom: 8, marginLeft: 4 },
+ });
+diff --git a/campussos-mobile/src/screens/TipsScreen.js b/campussos-mobile/src/screens/TipsScreen.js
+index 7c1027b..f5caffd 100644
+--- a/campussos-mobile/src/screens/TipsScreen.js
++++ b/campussos-mobile/src/screens/TipsScreen.js
+@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
+ import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+ import { Ionicons } from '@expo/vector-icons';
+ import { io } from 'socket.io-client';
+-import { useAuth } from '../AuthContext';
++import { useDevice } from '../DeviceContext';
+ import { API_URL, INFIRMARY_NUMBER } from '../config';
+ import { FIRST_AID } from '../data/firstAid';
+ import { STATUS_LABELS } from '../data/options';
+@@ -38,16 +38,16 @@ function Stepper({ status }) {
+ 
+ export default function TipsScreen({ route, navigation }) {
+   const { category, via, incidentId } = route.params;
+-  const { token } = useAuth();
++  const { deviceId } = useDevice();
+   const [status, setStatus] = useState('PENDING');
+ 
+   // Live status updates ("on the way") when the alert was sent online
+   useEffect(() => {
+     if (via !== 'app') return;
+-    const socket = io(API_URL, { auth: { token }, transports: ['websocket'] });
++    const socket = io(API_URL, { auth: { deviceId }, transports: ['websocket'] });
+     socket.on('incident:update', (inc) => { if (inc._id === incidentId) setStatus(inc.status); });
+     return () => socket.disconnect();
+-  }, [via, token, incidentId]);
++  }, [via, deviceId, incidentId]);
+ 
+   const sms = via === 'sms';
+   return (
+diff --git a/campussos/README.md b/campussos/README.md
+index d3a278d..138861d 100644
+--- a/campussos/README.md
++++ b/campussos/README.md
+@@ -4,20 +4,25 @@ SMS/GPS emergency alert system: a mobile app for people who need help, and a web
+ 
+ ```
+ campussos/
+-  server/   Node.js + Express + MongoDB (Mongoose) + Socket.IO   -> REST API, real-time alerts, SMS webhook
++  server/   Node.js + Express + Supabase (Postgres) + Socket.IO -> REST API, real-time alerts, SMS webhook
+   web/      React (Vite) + Leaflet                                -> infirmary dashboard (alarm popup, map, records)
+-  mobile/   React Native (Expo)                                   -> user app (login, SOS, form, tips, incident log)
++  ../campussos-mobile/  React Native (Expo)                       -> user app, no login (SOS, form, tips, incident log)
+ ```
+ 
+ ## 1. Prerequisites
+ - Node.js 20+ and npm
+-- MongoDB: a free MongoDB Atlas cluster, or local MongoDB
++- A free Supabase project (see section 2)
+ - Expo Go app on your phone (for testing the mobile app)
+ 
+-## 2. Run the server
++## 2. Set up Supabase (database)
++1. Create a project at https://supabase.com/dashboard (choose a region close to you, e.g. Singapore) and save the database password.
++2. **SQL Editor -> New query**: paste all of `server/supabase/schema.sql` and press **Run**. This creates the `users` and `incidents` tables and locks them down with Row Level Security.
++3. Copy your **Project URL** (Connect button) and a **secret key** (Settings -> API Keys, starts with `sb_secret_`) into `server/.env`. The secret key is for the server only; never put it in the app or the website.
++
++## 2b. Run the server
+ ```bash
+ cd server
+-cp .env.example .env        # then edit MONGODB_URI and JWT_SECRET
++cp .env.example .env        # fill in SUPABASE_URL, SUPABASE_SECRET_KEY, JWT_SECRET and the seed login
+ npm install
+ npm run seed                # creates a responder account (see .env)
+ npm run dev                 # http://localhost:4000
+@@ -31,26 +36,26 @@ npm run dev                 # http://localhost:5173
+ ```
+ Log in with the seeded responder account. Click **Enable alarm sound** once (browsers block audio until you interact with the page).
+ 
+-## 4. Set up the mobile app (Expo)
+-The mobile folder only contains our source files, so let Expo create the project shell first:
++## 4. Run the mobile app (Expo)
++The app lives in `../campussos-mobile`. There is **no login or sign-up**: it opens straight on the SOS screen.
+ ```bash
+-npx create-expo-app@latest campussos-mobile --template blank
+-cd campussos-mobile
+-npx expo install expo-location expo-sms expo-secure-store @react-native-community/netinfo @react-native-picker/picker react-native-screens react-native-safe-area-context
+-npm install @react-navigation/native @react-navigation/native-stack socket.io-client
++cd ../campussos-mobile
++npm install
+ ```
+-Then copy `mobile/App.js` and `mobile/src/` from this repo over the generated `App.js`, and edit `src/config.js`:
+-- `API_URL` must be your computer's LAN IP, e.g. `http://192.168.1.10:4000` (not `localhost`; the phone can't reach that).
+-- `INFIRMARY_NUMBER` is the SMS gateway/infirmary number used for the offline fallback.
++Edit `src/config.js`:
++- `host` must be your computer's LAN IP (run `ipconfig`), not `localhost`; the phone can't reach that.
++- `INFIRMARY_NUMBER` is the SMS gateway/infirmary number used for the offline fallback and the Call button.
+ 
+ Run with `npx expo start` and scan the QR code with Expo Go.
+ 
++The phone keeps a random device id plus the name and mobile number the user typed on the SOS form. The id is how the phone finds its own incident log and live status updates. Staff (responders) still log in on the web dashboard.
++
+ ## 5. How an alert flows
+-1. User logs in, picks **SOS for myself / for someone else**, fills the form, taps **Send SOS**.
++1. User opens the app, picks **SOS for myself / for someone else**, fills the form (name and number are remembered), taps **Send SOS**.
+ 2. Online: app POSTs to `/api/incidents` with GPS. Offline: app opens a pre-filled SMS to the infirmary number.
+ 3. Server saves the incident and emits `incident:new` over Socket.IO.
+ 4. Dashboard shows a popup, plays the alarm, and pins the sender on the map.
+-5. Responder acknowledges / updates status; response time is computed automatically. The user sees tips while waiting and the result in their incident log.
++5. Responder acknowledges / updates status; response time is computed automatically. The phone sees tips and live status while waiting, and the result in its incident log.
+ 
+ ## 6. SMS fallback (offline) notes
+ `POST /api/sms/inbound` accepts a webhook from your SMS provider (Semaphore, Twilio, etc.) with `{ from, message }`. Message format sent by the app:
+@@ -59,8 +64,11 @@ SOS|FAINTING|UNCONSCIOUS|F|19|14.3294,120.9367|Near gym entrance
+ ```
+ (prefix | category | patient status | sex | age | lat,lng | note). Point your provider's incoming-message webhook at that route and set `SMS_WEBHOOK_SECRET`.
+ 
+-## 7. Suggested next steps
+-- [ ] Verify real user data/permissions (school email or student ID check on register)
++## 7. Notes on no-login alerts
++Because anyone can send an alert, the server limits each phone to 8 alerts per 10 minutes, validates every field, and requires a name and a callable mobile number. Responders see both on the alert popup.
++
++## 8. Suggested next steps
++- [ ] Optional: verify reporters (e.g. send a one-time SMS code to the number) if prank alerts become a problem
+ - [ ] Push notifications to the user when status changes (Firebase Cloud Messaging)
+ - [ ] Analytics page (response-time averages, common categories, hotspots)
+-- [ ] Rate limiting + HTTPS before deploying; never expose MongoDB publicly
++- [ ] HTTPS before deploying; keep the Supabase secret key on the server only
+diff --git a/campussos/server/.env.example b/campussos/server/.env.example
+index 1dcc118..fb4567c 100644
+--- a/campussos/server/.env.example
++++ b/campussos/server/.env.example
+@@ -1,9 +1,12 @@
+ PORT=4000
+-mongodb+srv://campussos:Campus2026sos@cluster0.e7wzhmw.mongodb.net/
++# Supabase dashboard -> Connect (URL), Settings -> API Keys (secret key). Server-only: never put the secret key in the app or website.
++SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
++SUPABASE_SECRET_KEY=sb_secret_xxxxxxxxxxxxxxxxxxxx
++# Make this a long random string (e.g. run: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")
+ JWT_SECRET=change-this-to-a-long-random-string
+ # Browser origins allowed to call the API: staff dashboard (5173) and Expo web (8081).
+ # If another device opens the app in a browser, add http://YOUR-LAPTOP-IP:8081 here.
+ CLIENT_ORIGIN=http://localhost:5173,http://localhost:8081
+ SMS_WEBHOOK_SECRET=change-me
+ SEED_RESPONDER_EMAIL=nurse@cvsu.edu.ph
+-SEED_RESPONDER_PASSWORD=nurse
++SEED_RESPONDER_PASSWORD=change-me-too
+diff --git a/campussos/server/package-lock.json b/campussos/server/package-lock.json
+index 9b232e0..49aa0aa 100644
+--- a/campussos/server/package-lock.json
++++ b/campussos/server/package-lock.json
+@@ -8,31 +8,113 @@
+       "name": "campussos-server",
+       "version": "0.1.0",
+       "dependencies": {
++        "@supabase/supabase-js": "^2.119.2",
+         "bcryptjs": "^2.4.3",
+         "cors": "^2.8.5",
+         "dotenv": "^16.4.5",
+         "express": "^4.19.2",
+         "jsonwebtoken": "^9.0.2",
+-        "mongoose": "^8.5.0",
+-        "react-dom": "19.3.0",
+         "socket.io": "^4.7.5"
+       }
+     },
+-    "node_modules/@mongodb-js/saslprep": {
+-      "version": "1.6.1",
+-      "resolved": "https://registry.npmjs.org/@mongodb-js/saslprep/-/saslprep-1.6.1.tgz",
+-      "integrity": "sha512-D4CQtk9IwjCLAvCf1xvHEod3960q8XMUzfmdRU9qjUNlHnesGuTOvJcOTaPm9koZ1caUKA2aTbszZiAkcmSgmg==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "sparse-bitfield": "^3.0.3"
+-      }
+-    },
+     "node_modules/@socket.io/component-emitter": {
+       "version": "3.1.2",
+       "resolved": "https://registry.npmjs.org/@socket.io/component-emitter/-/component-emitter-3.1.2.tgz",
+       "integrity": "sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==",
+       "license": "MIT"
+     },
++    "node_modules/@supabase/auth-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.119.2.tgz",
++      "integrity": "sha512-zWi7pGT6XIMWG0Ja5Unvsv9ixwgLTq/pnWNzGVwVXlr/onraf3v4VwepCFSlxGrvNyKRmhn7O6e4CHF1TJg73Q==",
++      "license": "MIT",
++      "dependencies": {
++        "tslib": "2.8.1"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@supabase/functions-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/functions-js/-/functions-js-2.119.2.tgz",
++      "integrity": "sha512-0pmNQRKahGbezgUV2m02l7j4t0Wdl7KMNNMWGCMe76beA7e1IfTPihtNssqWWw1IjqMDi0axoqLiDPzcdbPuGw==",
++      "license": "MIT",
++      "dependencies": {
++        "tslib": "2.8.1"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@supabase/phoenix": {
++      "version": "0.4.5",
++      "resolved": "https://registry.npmjs.org/@supabase/phoenix/-/phoenix-0.4.5.tgz",
++      "integrity": "sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw==",
++      "license": "MIT"
++    },
++    "node_modules/@supabase/postgrest-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/postgrest-js/-/postgrest-js-2.119.2.tgz",
++      "integrity": "sha512-Q5RIy5wD79jArQSID06JXqS9F+bKLcTr81Yz7hwk2qkMX4fWMru4HLvG3UvoY0FlQzjcjXqVba7+6GeaItq6UQ==",
++      "license": "MIT",
++      "dependencies": {
++        "tslib": "2.8.1"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@supabase/realtime-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/realtime-js/-/realtime-js-2.119.2.tgz",
++      "integrity": "sha512-1xHRbZ8RgKq8Qn50uNJMnBdkuzK35GQTo1hx2+bC3QvCxbzXnFkbmq2ZyT9xSjOCuLBfD5ve3ZKxJcbWefL3ow==",
++      "license": "MIT",
++      "dependencies": {
++        "@supabase/phoenix": "0.4.5",
++        "tslib": "2.8.1"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@supabase/storage-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/storage-js/-/storage-js-2.119.2.tgz",
++      "integrity": "sha512-dbzPuYKYc3/HGz+cRXAK45zR5FWMEH6lr2Is13ZOExhOBCM3F0iO96Z9VuhlLA64vPLeSQP24O/jesWg1QY6fw==",
++      "license": "MIT",
++      "dependencies": {
++        "iceberg-js": "^0.8.1",
++        "tslib": "2.8.1"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      }
++    },
++    "node_modules/@supabase/supabase-js": {
++      "version": "2.119.2",
++      "resolved": "https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.2.tgz",
++      "integrity": "sha512-4HvF4G2DwdqjmwPBpz9RHnXWfdK0wSkw4yBhxe64CdeF8gdxsTF9WZuHFuNWtQnHllq71ZDyAghr4Q8nC0m/NA==",
++      "license": "MIT",
++      "dependencies": {
++        "@supabase/auth-js": "2.119.2",
++        "@supabase/functions-js": "2.119.2",
++        "@supabase/postgrest-js": "2.119.2",
++        "@supabase/realtime-js": "2.119.2",
++        "@supabase/storage-js": "2.119.2"
++      },
++      "engines": {
++        "node": ">=22.0.0"
++      },
++      "peerDependencies": {
++        "@opentelemetry/api": ">=1.0.0"
++      },
++      "peerDependenciesMeta": {
++        "@opentelemetry/api": {
++          "optional": true
++        }
++      }
++    },
+     "node_modules/@types/cors": {
+       "version": "2.8.19",
+       "resolved": "https://registry.npmjs.org/@types/cors/-/cors-2.8.19.tgz",
+@@ -51,21 +133,6 @@
+         "undici-types": "~8.9.0"
+       }
+     },
+-    "node_modules/@types/webidl-conversions": {
+-      "version": "7.0.3",
+-      "resolved": "https://registry.npmjs.org/@types/webidl-conversions/-/webidl-conversions-7.0.3.tgz",
+-      "integrity": "sha512-CiJJvcRtIgzadHCYXw7dqEnMNRjhGZlYK05Mj9OyktqV8uVT8fD2BFOB7S1uwBE3Kj2Z+4UyPmFw/Ixgw/LAlA==",
+-      "license": "MIT"
+-    },
+-    "node_modules/@types/whatwg-url": {
+-      "version": "11.0.5",
+-      "resolved": "https://registry.npmjs.org/@types/whatwg-url/-/whatwg-url-11.0.5.tgz",
+-      "integrity": "sha512-coYR071JRaHa+xoEvvYqvnIHaVqaYrLPbsufM9BF63HkwI5Lgmy2QR8Q5K/lYDYo5AK82wOvSOS0UsLTpTG7uQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "@types/webidl-conversions": "*"
+-      }
+-    },
+     "node_modules/@types/ws": {
+       "version": "8.18.2",
+       "resolved": "https://registry.npmjs.org/@types/ws/-/ws-8.18.2.tgz",
+@@ -124,15 +191,6 @@
+         "npm": "1.2.8000 || >= 1.4.16"
+       }
+     },
+-    "node_modules/bson": {
+-      "version": "6.10.4",
+-      "resolved": "https://registry.npmjs.org/bson/-/bson-6.10.4.tgz",
+-      "integrity": "sha512-WIsKqkSC0ABoBJuT1LEX+2HEvNmNKKgnTAyd0fL8qzK4SH2i9NXg+t08YtdZp/V9IZ33cxe3iV4yM0qg8lMQng==",
+-      "license": "Apache-2.0",
+-      "engines": {
+-        "node": ">=16.20.1"
+-      }
+-    },
+     "node_modules/buffer-equal-constant-time": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/buffer-equal-constant-time/-/buffer-equal-constant-time-1.0.1.tgz",
+@@ -589,6 +647,15 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
++    "node_modules/iceberg-js": {
++      "version": "0.8.1",
++      "resolved": "https://registry.npmjs.org/iceberg-js/-/iceberg-js-0.8.1.tgz",
++      "integrity": "sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=20.0.0"
++      }
++    },
+     "node_modules/iconv-lite": {
+       "version": "0.4.24",
+       "resolved": "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz",
+@@ -665,15 +732,6 @@
+         "safe-buffer": "^5.0.1"
+       }
+     },
+-    "node_modules/kareem": {
+-      "version": "2.6.3",
+-      "resolved": "https://registry.npmjs.org/kareem/-/kareem-2.6.3.tgz",
+-      "integrity": "sha512-C3iHfuGUXK2u8/ipq9LfjFfXFxAZMQJJq7vLS45r3D9Y2xQ/m4S8zaR4zMLFWh9AsNPXmcFfUDhTEO8UIC/V6Q==",
+-      "license": "Apache-2.0",
+-      "engines": {
+-        "node": ">=12.0.0"
+-      }
+-    },
+     "node_modules/lodash.includes": {
+       "version": "4.3.0",
+       "resolved": "https://registry.npmjs.org/lodash.includes/-/lodash.includes-4.3.0.tgz",
+@@ -734,12 +792,6 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/memory-pager": {
+-      "version": "1.5.0",
+-      "resolved": "https://registry.npmjs.org/memory-pager/-/memory-pager-1.5.0.tgz",
+-      "integrity": "sha512-ZS4Bp4r/Zoeq6+NLJpP+0Zzm0pR8whtGPf1XExKLJBAczGMnSi3It14OiNCStjQjM6NU1okjQGSxgEZN8eBYKg==",
+-      "license": "MIT"
+-    },
+     "node_modules/merge-descriptors": {
+       "version": "1.0.3",
+       "resolved": "https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz",
+@@ -791,134 +843,6 @@
+         "node": ">= 0.6"
+       }
+     },
+-    "node_modules/mongodb": {
+-      "version": "6.20.0",
+-      "resolved": "https://registry.npmjs.org/mongodb/-/mongodb-6.20.0.tgz",
+-      "integrity": "sha512-Tl6MEIU3K4Rq3TSHd+sZQqRBoGlFsOgNrH5ltAcFBV62Re3Fd+FcaVf8uSEQFOJ51SDowDVttBTONMfoYWrWlQ==",
+-      "license": "Apache-2.0",
+-      "dependencies": {
+-        "@mongodb-js/saslprep": "^1.3.0",
+-        "bson": "^6.10.4",
+-        "mongodb-connection-string-url": "^3.0.2"
+-      },
+-      "engines": {
+-        "node": ">=16.20.1"
+-      },
+-      "peerDependencies": {
+-        "@aws-sdk/credential-providers": "^3.188.0",
+-        "@mongodb-js/zstd": "^1.1.0 || ^2.0.0",
+-        "gcp-metadata": "^5.2.0",
+-        "kerberos": "^2.0.1",
+-        "mongodb-client-encryption": ">=6.0.0 <7",
+-        "snappy": "^7.3.2",
+-        "socks": "^2.7.1"
+-      },
+-      "peerDependenciesMeta": {
+-        "@aws-sdk/credential-providers": {
+-          "optional": true
+-        },
+-        "@mongodb-js/zstd": {
+-          "optional": true
+-        },
+-        "gcp-metadata": {
+-          "optional": true
+-        },
+-        "kerberos": {
+-          "optional": true
+-        },
+-        "mongodb-client-encryption": {
+-          "optional": true
+-        },
+-        "snappy": {
+-          "optional": true
+-        },
+-        "socks": {
+-          "optional": true
+-        }
+-      }
+-    },
+-    "node_modules/mongodb-connection-string-url": {
+-      "version": "3.0.2",
+-      "resolved": "https://registry.npmjs.org/mongodb-connection-string-url/-/mongodb-connection-string-url-3.0.2.tgz",
+-      "integrity": "sha512-rMO7CGo/9BFwyZABcKAWL8UJwH/Kc2x0g72uhDWzG48URRax5TCIcJ7Rc3RZqffZzO/Gwff/jyKwCU9TN8gehA==",
+-      "license": "Apache-2.0",
+-      "dependencies": {
+-        "@types/whatwg-url": "^11.0.2",
+-        "whatwg-url": "^14.1.0 || ^13.0.0"
+-      }
+-    },
+-    "node_modules/mongoose": {
+-      "version": "8.24.7",
+-      "resolved": "https://registry.npmjs.org/mongoose/-/mongoose-8.24.7.tgz",
+-      "integrity": "sha512-+hrEOLpLGPgOt7S/UrcBAKZ4gvB6+5qf16jspWH5xQ8WtQu9lRTzcqy04ZNQrlIox4Pl6Nh2RzlNDPSOFw9rng==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "bson": "^6.10.4",
+-        "kareem": "2.6.3",
+-        "mongodb": "~6.20.0",
+-        "mpath": "0.9.0",
+-        "mquery": "5.0.1",
+-        "ms": "2.1.3",
+-        "sift": "17.1.3"
+-      },
+-      "engines": {
+-        "node": ">=16.20.1"
+-      },
+-      "funding": {
+-        "type": "opencollective",
+-        "url": "https://opencollective.com/mongoose"
+-      }
+-    },
+-    "node_modules/mongoose/node_modules/ms": {
+-      "version": "2.1.3",
+-      "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+-      "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+-      "license": "MIT"
+-    },
+-    "node_modules/mpath": {
+-      "version": "0.9.0",
+-      "resolved": "https://registry.npmjs.org/mpath/-/mpath-0.9.0.tgz",
+-      "integrity": "sha512-ikJRQTk8hw5DEoFVxHG1Gn9T/xcjtdnOKIU1JTmGjZZlg9LST2mBLmcX3/ICIbgJydT2GOc15RnNy5mHmzfSew==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=4.0.0"
+-      }
+-    },
+-    "node_modules/mquery": {
+-      "version": "5.0.1",
+-      "resolved": "https://registry.npmjs.org/mquery/-/mquery-5.0.1.tgz",
+-      "integrity": "sha512-C99lWV0TFI34pS008jBsi3JrE2xZPnTgUw5yApQR71nRP0hxLy8D5m1Lbbk83c8AQWJwdJ0329HzFtZ1MRTUIw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "debug": "4.x"
+-      },
+-      "engines": {
+-        "node": ">=14.0.0"
+-      }
+-    },
+-    "node_modules/mquery/node_modules/debug": {
+-      "version": "4.4.3",
+-      "resolved": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
+-      "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "ms": "^2.1.3"
+-      },
+-      "engines": {
+-        "node": ">=6.0"
+-      },
+-      "peerDependenciesMeta": {
+-        "supports-color": {
+-          "optional": true
+-        }
+-      }
+-    },
+-    "node_modules/mquery/node_modules/ms": {
+-      "version": "2.1.3",
+-      "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+-      "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+-      "license": "MIT"
+-    },
+     "node_modules/ms": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/ms/-/ms-2.0.0.tgz",
+@@ -1003,15 +927,6 @@
+         "url": "https://opencollective.com/express"
+       }
+     },
+-    "node_modules/punycode": {
+-      "version": "2.3.1",
+-      "resolved": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+-      "integrity": "sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=6"
+-      }
+-    },
+     "node_modules/qs": {
+       "version": "6.16.1",
+       "resolved": "https://registry.npmjs.org/qs/-/qs-6.16.1.tgz",
+@@ -1052,28 +967,6 @@
+         "node": ">= 0.8"
+       }
+     },
+-    "node_modules/react": {
+-      "version": "19.3.1",
+-      "resolved": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+-      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+-      "license": "MIT",
+-      "peer": true,
+-      "engines": {
+-        "node": ">=0.10.0"
+-      }
+-    },
+-    "node_modules/react-dom": {
+-      "version": "19.3.0",
+-      "resolved": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.0.tgz",
+-      "integrity": "sha512-JDk8dgif51OjFoDE70+OT9ICyYr+69HlmihNwp1+Nsfbna3t5sIiCa9ZJktDmQ4/1b/rn26hIAR2uYXDMr5r0Q==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "scheduler": "^0.28.0"
+-      },
+-      "peerDependencies": {
+-        "react": "^19.3.0"
+-      }
+-    },
+     "node_modules/safe-buffer": {
+       "version": "5.2.1",
+       "resolved": "https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz",
+@@ -1100,12 +993,6 @@
+       "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
+       "license": "MIT"
+     },
+-    "node_modules/scheduler": {
+-      "version": "0.28.0",
+-      "resolved": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+-      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+-      "license": "MIT"
+-    },
+     "node_modules/semver": {
+       "version": "7.8.5",
+       "resolved": "https://registry.npmjs.org/semver/-/semver-7.8.5.tgz",
+@@ -1241,12 +1128,6 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
+-    "node_modules/sift": {
+-      "version": "17.1.3",
+-      "resolved": "https://registry.npmjs.org/sift/-/sift-17.1.3.tgz",
+-      "integrity": "sha512-Rtlj66/b0ICeFzYTuNvX/EF1igRbbnGSvEyT79McoZa/DeGhMyC5pWKOEsZKnpkqtSeovd5FL/bjHWC3CIIvCQ==",
+-      "license": "MIT"
+-    },
+     "node_modules/socket.io": {
+       "version": "4.8.4",
+       "resolved": "https://registry.npmjs.org/socket.io/-/socket.io-4.8.4.tgz",
+@@ -1356,15 +1237,6 @@
+       "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+       "license": "MIT"
+     },
+-    "node_modules/sparse-bitfield": {
+-      "version": "3.0.3",
+-      "resolved": "https://registry.npmjs.org/sparse-bitfield/-/sparse-bitfield-3.0.3.tgz",
+-      "integrity": "sha512-kvzhi7vqKTfkh0PZU+2D2PIllw2ymqJKujUcyPMd9Y75Nv4nPbGJZXNhxsgdQab2BmlDct1YnfQCguEvHr7VsQ==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "memory-pager": "^1.0.2"
+-      }
+-    },
+     "node_modules/statuses": {
+       "version": "2.0.2",
+       "resolved": "https://registry.npmjs.org/statuses/-/statuses-2.0.2.tgz",
+@@ -1383,17 +1255,11 @@
+         "node": ">=0.6"
+       }
+     },
+-    "node_modules/tr46": {
+-      "version": "5.1.1",
+-      "resolved": "https://registry.npmjs.org/tr46/-/tr46-5.1.1.tgz",
+-      "integrity": "sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "punycode": "^2.3.1"
+-      },
+-      "engines": {
+-        "node": ">=18"
+-      }
++    "node_modules/tslib": {
++      "version": "2.8.1",
++      "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz",
++      "integrity": "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==",
++      "license": "0BSD"
+     },
+     "node_modules/type-is": {
+       "version": "1.6.18",
+@@ -1441,28 +1307,6 @@
+         "node": ">= 0.8"
+       }
+     },
+-    "node_modules/webidl-conversions": {
+-      "version": "7.0.0",
+-      "resolved": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-7.0.0.tgz",
+-      "integrity": "sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==",
+-      "license": "BSD-2-Clause",
+-      "engines": {
+-        "node": ">=12"
+-      }
+-    },
+-    "node_modules/whatwg-url": {
+-      "version": "14.2.0",
+-      "resolved": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-14.2.0.tgz",
+-      "integrity": "sha512-De72GdQZzNTUBBChsXueQUnPKDkg/5A5zp7pFDuQAj5UFoENpiACU0wlCvzpAGnTkj++ihpKwKyYewn/XNUbKw==",
+-      "license": "MIT",
+-      "dependencies": {
+-        "tr46": "^5.1.0",
+-        "webidl-conversions": "^7.0.0"
+-      },
+-      "engines": {
+-        "node": ">=18"
+-      }
+-    },
+     "node_modules/ws": {
+       "version": "8.21.3",
+       "resolved": "https://registry.npmjs.org/ws/-/ws-8.21.3.tgz",
+diff --git a/campussos/server/package.json b/campussos/server/package.json
+index da16faa..5987282 100644
+--- a/campussos/server/package.json
++++ b/campussos/server/package.json
+@@ -9,13 +9,12 @@
+     "seed": "node src/seed.js"
+   },
+   "dependencies": {
++    "@supabase/supabase-js": "^2.119.2",
+     "bcryptjs": "^2.4.3",
+     "cors": "^2.8.5",
+     "dotenv": "^16.4.5",
+     "express": "^4.19.2",
+     "jsonwebtoken": "^9.0.2",
+-    "mongoose": "^8.5.0",
+-    "react-dom": "19.3.0",
+     "socket.io": "^4.7.5"
+   }
+ }
+diff --git a/campussos/server/src/db.js b/campussos/server/src/db.js
+new file mode 100644
+index 0000000..8e5f42d
+--- /dev/null
++++ b/campussos/server/src/db.js
+@@ -0,0 +1,18 @@
++import { createClient } from '@supabase/supabase-js';
++
++// Server-only key: it bypasses Row Level Security. Never put it in the mobile app or the web dashboard.
++const url = process.env.SUPABASE_URL;
++const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY; // legacy name still works
++
++if (!url || !key) {
++  console.error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY in server/.env (see .env.example)');
++  process.exit(1);
++}
++
++export const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
++
++// Supabase returns { data, error } instead of throwing. This unwraps it so route code stays short.
++export function unwrap({ data, error }) {
++  if (error) throw error;
++  return data;
++}
+diff --git a/campussos/server/src/index.js b/campussos/server/src/index.js
+index 736c40d..36bbcc4 100644
+--- a/campussos/server/src/index.js
++++ b/campussos/server/src/index.js
+@@ -2,12 +2,14 @@ import 'dotenv/config';
+ import http from 'http';
+ import express from 'express';
+ import cors from 'cors';
+-import mongoose from 'mongoose';
+ import jwt from 'jsonwebtoken';
+ import { Server } from 'socket.io';
+ import authRoutes from './routes/auth.js';
+ import incidentRoutes from './routes/incidents.js';
+ import smsRoutes from './routes/sms.js';
++import { DEVICE_RE } from './lib/validate.js';
++import { supabase } from './db.js';
++import { INCIDENT_SELECT } from './models/Incident.js';
+ 
+ const app = express();
+ const server = http.createServer(app);
+@@ -15,7 +17,7 @@ const origin = process.env.CLIENT_ORIGIN?.split(',') || '*';
+ const io = new Server(server, { cors: { origin } });
+ 
+ app.use(cors({ origin }));
+-app.use(express.json());
++app.use(express.json({ limit: '20kb' }));
+ 
+ app.get('/api/health', (_req, res) => res.json({ ok: true }));
+ app.use('/api/auth', authRoutes);
+@@ -29,27 +31,36 @@ app.use((err, _req, res, _next) => {
+ });
+ process.on('unhandledRejection', (e) => console.error('Unhandled rejection:', e));
+ 
+-// Socket auth: responders join the "responders" room, users join their own room
++// Socket auth: staff connect with their login token and join "responders".
++// Phones connect with their device id and only hear about their own incidents.
+ io.use((socket, next) => {
+-  try {
+-    const payload = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+-    socket.data.user = payload;
+-    next();
+-  } catch {
+-    next(new Error('unauthorized'));
++  const { token, deviceId } = socket.handshake.auth || {};
++  if (token) {
++    try {
++      socket.data.user = jwt.verify(token, process.env.JWT_SECRET);
++      return next();
++    } catch {
++      return next(new Error('unauthorized'));
++    }
+   }
++  if (DEVICE_RE.test(deviceId || '')) {
++    socket.data.deviceId = deviceId;
++    return next();
++  }
++  next(new Error('unauthorized'));
+ });
+ io.on('connection', (socket) => {
+-  const { id, role } = socket.data.user;
+-  if (role === 'responder' || role === 'admin') socket.join('responders');
+-  socket.join(`user:${id}`);
++  const { user, deviceId } = socket.data;
++  if (user && (user.role === 'responder' || user.role === 'admin')) socket.join('responders');
++  if (deviceId) socket.join(`device:${deviceId}`);
+ });
+ 
+ const port = process.env.PORT || 4000;
+-mongoose
+-  .connect(process.env.MONGODB_URI)
+-  .then(() => server.listen(port, () => console.log(`CampusSOS server on :${port}`)))
+-  .catch((e) => {
+-    console.error('MongoDB connection failed:', e.message);
+-    process.exit(1);
+-  });
++// Check the database is reachable (and the schema was created) before accepting traffic
++const { error: dbError } = await supabase.from('incidents').select(INCIDENT_SELECT).limit(1);
++if (dbError) {
++  console.error('Supabase connection failed:', dbError.message);
++  console.error('Check SUPABASE_URL / SUPABASE_SECRET_KEY in server/.env and that supabase/schema.sql was run.');
++  process.exit(1);
++}
++server.listen(port, () => console.log(`CampusSOS server on :${port} (Supabase connected)`));
+diff --git a/campussos/server/src/lib/validate.js b/campussos/server/src/lib/validate.js
+new file mode 100644
+index 0000000..7338a9f
+--- /dev/null
++++ b/campussos/server/src/lib/validate.js
+@@ -0,0 +1,11 @@
++// Shared input checks for anonymous (no-login) SOS reports from the mobile app.
++
++// Random id the phone generates once and keeps. It replaces the old account:
++// it ties a phone to its own incident log and live status updates.
++export const DEVICE_RE = /^[A-Za-z0-9-]{16,64}$/;
++
++// Loose on purpose: accepts +63 917 123 4567, 0917-123-4567, (02) 8123 4567
++export const PHONE_RE = /^\+?[\d\s\-()]{7,20}$/;
++
++export const clip = (value, max) =>
++  typeof value === 'string' ? value.trim().slice(0, max) : '';
+diff --git a/campussos/server/src/middleware/auth.js b/campussos/server/src/middleware/auth.js
+index 7bcf1ca..5d9dc51 100644
+--- a/campussos/server/src/middleware/auth.js
++++ b/campussos/server/src/middleware/auth.js
+@@ -1,8 +1,8 @@
+ import jwt from 'jsonwebtoken';
+-import User from '../models/User.js';
++import { supabase } from '../db.js';
+ 
+ export const signToken = (user) =>
+-  jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
++  jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+ 
+ export async function requireAuth(req, res, next) {
+   try {
+@@ -10,7 +10,7 @@ export async function requireAuth(req, res, next) {
+     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+     if (!token) return res.status(401).json({ error: 'Not logged in' });
+     const payload = jwt.verify(token, process.env.JWT_SECRET);
+-    const user = await User.findById(payload.id);
++    const { data: user } = await supabase.from('users').select('id, name, email, phone, role, active').eq('id', payload.id).maybeSingle();
+     if (!user || !user.active) return res.status(401).json({ error: 'Account unavailable' });
+     req.user = user;
+     next();
+diff --git a/campussos/server/src/middleware/rateLimit.js b/campussos/server/src/middleware/rateLimit.js
+new file mode 100644
+index 0000000..8c79685
+--- /dev/null
++++ b/campussos/server/src/middleware/rateLimit.js
+@@ -0,0 +1,23 @@
++// Small in-memory rate limiter (no extra dependency). Good enough for one server instance.
++export function rateLimit({ windowMs, max, key, message }) {
++  const hits = new Map();
++  setInterval(() => {
++    const now = Date.now();
++    for (const [k, v] of hits) if (v.reset <= now) hits.delete(k);
++  }, windowMs).unref();
++
++  return (req, res, next) => {
++    const k = key(req);
++    const now = Date.now();
++    let entry = hits.get(k);
++    if (!entry || entry.reset <= now) {
++      entry = { count: 0, reset: now + windowMs };
++      hits.set(k, entry);
++    }
++    if (++entry.count > max) {
++      res.set('Retry-After', String(Math.ceil((entry.reset - now) / 1000)));
++      return res.status(429).json({ error: message });
++    }
++    next();
++  };
++}
+diff --git a/campussos/server/src/models/Incident.js b/campussos/server/src/models/Incident.js
+index 8216e60..b3a6157 100644
+--- a/campussos/server/src/models/Incident.js
++++ b/campussos/server/src/models/Incident.js
+@@ -1,5 +1,3 @@
+-import mongoose from 'mongoose';
+-
+ export const CATEGORIES = [
+   'MEDICAL_EMERGENCY', 'INJURY', 'FAINTING', 'ALLERGIC_REACTION', 'MENTAL_HEALTH_CRISIS', 'OTHER',
+ ];
+@@ -8,37 +6,40 @@ export const PATIENT_STATUSES = [
+ ];
+ export const STATUSES = ['PENDING', 'ACKNOWLEDGED', 'EN_ROUTE', 'ON_SCENE', 'RESOLVED', 'CANCELLED'];
+ 
+-const incidentSchema = new mongoose.Schema(
+-  {
+-    reporter: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // empty for unmatched SMS
+-    forSelf: { type: Boolean, default: true }, // SOS as patient vs. SOS for others
+-    patient: {
+-      name: String,
+-      sex: { type: String, enum: ['M', 'F', 'OTHER', 'UNKNOWN'], default: 'UNKNOWN' },
+-      age: Number,
+-    },
+-    nature: { type: String, trim: true }, // nature of accident, free text
+-    category: { type: String, enum: CATEGORIES, required: true },
+-    patientStatus: { type: String, enum: PATIENT_STATUSES, default: 'UNKNOWN' },
+-    location: {
+-      lat: Number,
+-      lng: Number,
+-      accuracy: Number,
+-      description: String, // e.g. "Near gym entrance"
+-    },
+-    source: { type: String, enum: ['APP', 'SMS'], default: 'APP' },
+-    status: { type: String, enum: STATUSES, default: 'PENDING' },
+-    acknowledgedAt: Date,
+-    resolvedAt: Date,
+-    responseTimeSec: Number, // createdAt -> acknowledgedAt
+-    outcome: { type: String, trim: true },
+-    notes: { type: String, trim: true },
+-    handledBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+-  },
+-  { timestamps: true }
+-);
++// Incident row plus the reporter's and responder's names (two links to the users table)
++export const INCIDENT_SELECT =
++  '*, reporter:users!reporter_id(name, phone, email), handler:users!handled_by(name)';
+ 
+-incidentSchema.index({ createdAt: -1 });
+-incidentSchema.index({ reporter: 1, createdAt: -1 });
++const n = (v) => v ?? undefined; // drop nulls so JSON looks the same as before the move to Supabase
+ 
+-export default mongoose.model('Incident', incidentSchema);
++// Postgres row (snake_case) -> the JSON shape the web dashboard and mobile app already use.
++// device_id is deliberately left out: it works like a password for a phone's incident log.
++export function toClient(r) {
++  return {
++    _id: r.id,
++    reporter: r.reporter ? { _id: r.reporter_id, ...r.reporter } : undefined,
++    reporterName: n(r.reporter_name),
++    reporterPhone: n(r.reporter_phone),
++    forSelf: r.for_self,
++    patient: { name: n(r.patient_name), sex: r.patient_sex, age: n(r.patient_age) },
++    nature: n(r.nature),
++    category: r.category,
++    patientStatus: r.patient_status,
++    location: {
++      lat: n(r.location_lat),
++      lng: n(r.location_lng),
++      accuracy: n(r.location_accuracy),
++      description: n(r.location_description),
++    },
++    source: r.source,
++    status: r.status,
++    acknowledgedAt: n(r.acknowledged_at),
++    resolvedAt: n(r.resolved_at),
++    responseTimeSec: n(r.response_time_sec),
++    outcome: n(r.outcome),
++    notes: n(r.notes),
++    handledBy: r.handler ? { _id: r.handled_by, name: r.handler.name } : undefined,
++    createdAt: r.created_at,
++    updatedAt: r.updated_at,
++  };
++}
+diff --git a/campussos/server/src/models/User.js b/campussos/server/src/models/User.js
+deleted file mode 100644
+index 0a86a41..0000000
+--- a/campussos/server/src/models/User.js
++++ /dev/null
+@@ -1,15 +0,0 @@
+-import mongoose from 'mongoose';
+-
+-const userSchema = new mongoose.Schema(
+-  {
+-    name: { type: String, required: true, trim: true },
+-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+-    password: { type: String, required: true, select: false },
+-    phone: { type: String, trim: true }, // used to match inbound SMS to a user
+-    role: { type: String, enum: ['user', 'responder', 'admin'], default: 'user' },
+-    active: { type: Boolean, default: true },
+-  },
+-  { timestamps: true }
+-);
+-
+-export default mongoose.model('User', userSchema);
+diff --git a/campussos/server/src/routes/auth.js b/campussos/server/src/routes/auth.js
+index b977b61..1b299e2 100644
+--- a/campussos/server/src/routes/auth.js
++++ b/campussos/server/src/routes/auth.js
+@@ -1,29 +1,17 @@
+ import { Router } from 'express';
+ import bcrypt from 'bcryptjs';
+-import User from '../models/User.js';
++import { supabase, unwrap } from '../db.js';
+ import { signToken, requireAuth } from '../middleware/auth.js';
+ 
+ const router = Router();
+-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, phone: u.phone, role: u.role });
+-
+-// Public registration always creates a normal user. Responder/admin accounts come from the seed script or an admin.
+-router.post('/register', async (req, res, next) => {
+-  try {
+-    const { name, email, password, phone } = req.body || {};
+-    if (!name || !email || !password || password.length < 8)
+-      return res.status(400).json({ error: 'Name, email and a password of 8+ characters are required' });
+-    if (await User.findOne({ email: email.toLowerCase() }))
+-      return res.status(409).json({ error: 'That email is already registered' });
+-    const user = await User.create({ name, email, phone, password: await bcrypt.hash(password, 10) });
+-    res.status(201).json({ token: signToken(user), user: publicUser(user) });
+-  } catch (e) { next(e); }
+-});
++const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role });
+ 
++// Staff accounts (responder/admin) come from the seed script. The mobile app has no accounts any more.
+ router.post('/login', async (req, res, next) => {
+   try {
+     const { email, password } = req.body || {};
+-    const user = await User.findOne({ email: (email || '').toLowerCase() }).select('+password');
+-    if (!user || !(await bcrypt.compare(password || '', user.password)))
++    const user = unwrap(await supabase.from('users').select('*').eq('email', String(email || '').trim().toLowerCase()).maybeSingle());
++    if (!user || !user.active || !(await bcrypt.compare(password || '', user.password_hash)))
+       return res.status(401).json({ error: 'Wrong email or password' });
+     res.json({ token: signToken(user), user: publicUser(user) });
+   } catch (e) { next(e); }
+diff --git a/campussos/server/src/routes/incidents.js b/campussos/server/src/routes/incidents.js
+index 9bee1f7..7d3d667 100644
+--- a/campussos/server/src/routes/incidents.js
++++ b/campussos/server/src/routes/incidents.js
+@@ -1,75 +1,117 @@
+ import { Router } from 'express';
+-import Incident, { CATEGORIES } from '../models/Incident.js';
++import { supabase, unwrap } from '../db.js';
++import { CATEGORIES, PATIENT_STATUSES, STATUSES, INCIDENT_SELECT, toClient } from '../models/Incident.js';
+ import { requireAuth, requireRole } from '../middleware/auth.js';
++import { rateLimit } from '../middleware/rateLimit.js';
++import { DEVICE_RE, PHONE_RE, clip } from '../lib/validate.js';
+ 
+ const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
+ 
++const TOO_MANY = 'Too many alerts sent. If this is an emergency, call the infirmary directly.';
++// Campus Wi-Fi shares one public IP, so the per-IP limit is generous and the per-phone limit is the real guard.
++const perIp = rateLimit({ windowMs: 10 * 60_000, max: 120, key: (req) => req.ip, message: TOO_MANY });
++const perDevice = rateLimit({ windowMs: 10 * 60_000, max: 8, key: (req) => req.get('x-device-id') || req.ip, message: TOO_MANY });
++
++const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
++
+ export default function incidentRoutes(io) {
+   const router = Router();
+-  router.use(requireAuth);
+ 
+-  // User sends an SOS
+-  router.post('/', wrap(async (req, res) => {
+-    const { forSelf, patient, nature, category, patientStatus, location } = req.body || {};
++  // ---- Mobile app (no login): identified only by the phone's X-Device-Id header ----
++
++  // Anyone can send an SOS
++  router.post('/', perIp, perDevice, wrap(async (req, res) => {
++    const deviceId = req.get('x-device-id');
++    if (!DEVICE_RE.test(deviceId || '')) return res.status(400).json({ error: 'Unknown device. Restart the app and try again.' });
++
++    const { forSelf, patient, nature, category, patientStatus, location, reporter } = req.body || {};
+     if (!CATEGORIES.includes(category)) return res.status(400).json({ error: 'Choose an alert category' });
+-    if (!location || typeof location.lat !== 'number' || typeof location.lng !== 'number')
+-      return res.status(400).json({ error: 'Location is required' });
+-
+-    const incident = await Incident.create({
+-      reporter: req.user._id,
+-      forSelf: forSelf !== false,
+-      patient: forSelf === false ? patient : { ...(patient || {}), name: req.user.name },
+-      nature, category, patientStatus, location, source: 'APP',
+-    });
+-    const full = await incident.populate('reporter', 'name phone email');
+-    io.to('responders').emit('incident:new', full);
+-    res.status(201).json(full);
++
++    const reporterName = clip(reporter?.name, 80);
++    const reporterPhone = clip(reporter?.phone, 20);
++    if (!reporterName || !PHONE_RE.test(reporterPhone))
++      return res.status(400).json({ error: 'Your name and a valid mobile number are required so the infirmary can reach you' });
++
++    const lat = num(location?.lat);
++    const lng = num(location?.lng);
++    const hasCoords = lat !== undefined && lng !== undefined && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
++    const description = clip(location?.description, 200);
++    if (!hasCoords && !description) return res.status(400).json({ error: 'Location is required' });
++
++    const isSelf = forSelf !== false;
++    const age = num(patient?.age);
++    const row = unwrap(await supabase.from('incidents').insert({
++      reporter_name: reporterName,
++      reporter_phone: reporterPhone,
++      device_id: deviceId,
++      for_self: isSelf,
++      patient_name: isSelf ? reporterName : clip(patient?.name, 80) || null,
++      patient_sex: ['M', 'F', 'OTHER'].includes(patient?.sex) ? patient.sex : 'UNKNOWN',
++      patient_age: age !== undefined && age >= 0 && age <= 120 ? Math.round(age) : null,
++      nature: clip(nature, 500) || null,
++      category,
++      patient_status: PATIENT_STATUSES.includes(patientStatus) ? patientStatus : 'UNKNOWN',
++      location_lat: hasCoords ? lat : null,
++      location_lng: hasCoords ? lng : null,
++      location_accuracy: hasCoords ? num(location.accuracy) ?? null : null,
++      location_description: description || null,
++      source: 'APP',
++    }).select(INCIDENT_SELECT).single());
++    const incident = toClient(row);
++    io.to('responders').emit('incident:new', incident);
++    res.status(201).json(incident);
+   }));
+ 
+-  // The current user's own incident log
++  // This phone's own incident log
+   router.get('/mine', wrap(async (req, res) => {
+-    const items = await Incident.find({ reporter: req.user._id }).sort({ createdAt: -1 }).limit(100);
+-    res.json(items);
++    const deviceId = req.get('x-device-id');
++    if (!DEVICE_RE.test(deviceId || '')) return res.status(400).json({ error: 'Unknown device' });
++    const rows = unwrap(await supabase.from('incidents').select('*').eq('device_id', deviceId).order('created_at', { ascending: false }).limit(100));
++    res.json(rows.map(toClient));
+   }));
+ 
++  // ---- Staff dashboard: everything below needs a responder/admin login ----
++  router.use(requireAuth);
++
+   // Responders: all records with optional filters
+   router.get('/', requireRole('responder', 'admin'), wrap(async (req, res) => {
+     const { status, category, from, to } = req.query;
+-    const q = {};
+-    if (status) q.status = status;
+-    if (category) q.category = category;
+-    if (from || to) q.createdAt = { ...(from && { $gte: new Date(from) }), ...(to && { $lte: new Date(to) }) };
+-    const items = await Incident.find(q)
+-      .sort({ createdAt: -1 })
+-      .limit(500)
+-      .populate('reporter', 'name phone email')
+-      .populate('handledBy', 'name');
+-    res.json(items);
++    let q = supabase.from('incidents').select(INCIDENT_SELECT).order('created_at', { ascending: false }).limit(500);
++    if (STATUSES.includes(status)) q = q.eq('status', status);
++    if (CATEGORIES.includes(category)) q = q.eq('category', category);
++    if (from && !Number.isNaN(Date.parse(from))) q = q.gte('created_at', new Date(from).toISOString());
++    if (to && !Number.isNaN(Date.parse(to))) q = q.lte('created_at', new Date(to).toISOString());
++    res.json(unwrap(await q).map(toClient));
+   }));
+ 
+   // Responders: update status / outcome / notes
+   router.patch('/:id', requireRole('responder', 'admin'), wrap(async (req, res) => {
+-    const incident = await Incident.findById(req.params.id);
+-    if (!incident) return res.status(404).json({ error: 'Incident not found' });
++    if (!UUID_RE.test(req.params.id)) return res.status(404).json({ error: 'Incident not found' });
++    const current = unwrap(await supabase.from('incidents').select('*').eq('id', req.params.id).maybeSingle());
++    if (!current) return res.status(404).json({ error: 'Incident not found' });
++
+     const { status, outcome, notes } = req.body || {};
++    if (status !== undefined && !STATUSES.includes(status)) return res.status(400).json({ error: 'Unknown status' });
++
++    const now = new Date();
++    const patch = { updated_at: now.toISOString() };
+     if (status) {
+-      incident.status = status;
+-      if (status !== 'PENDING' && !incident.acknowledgedAt) {
+-        incident.acknowledgedAt = new Date();
+-        incident.responseTimeSec = Math.round((incident.acknowledgedAt - incident.createdAt) / 1000);
+-        incident.handledBy = req.user._id;
++      patch.status = status;
++      if (status !== 'PENDING' && !current.acknowledged_at) {
++        patch.acknowledged_at = now.toISOString();
++        patch.response_time_sec = Math.round((now - new Date(current.created_at)) / 1000);
++        patch.handled_by = req.user.id;
+       }
+-      if (status === 'RESOLVED') incident.resolvedAt = new Date();
++      if (status === 'RESOLVED') patch.resolved_at = now.toISOString();
+     }
+-    if (outcome !== undefined) incident.outcome = outcome;
+-    if (notes !== undefined) incident.notes = notes;
+-    await incident.save();
+-    const full = await incident.populate([
+-      { path: 'reporter', select: 'name phone email' },
+-      { path: 'handledBy', select: 'name' },
+-    ]);
++    if (outcome !== undefined) patch.outcome = clip(outcome, 500) || null;
++    if (notes !== undefined) patch.notes = clip(notes, 2000) || null;
++
++    const row = unwrap(await supabase.from('incidents').update(patch).eq('id', current.id).select(INCIDENT_SELECT).single());
++    const full = toClient(row);
+     io.to('responders').emit('incident:update', full);
+-    if (incident.reporter) io.to(`user:${full.reporter._id}`).emit('incident:update', full);
++    if (row.device_id) io.to(`device:${row.device_id}`).emit('incident:update', full);
+     res.json(full);
+   }));
+ 
+diff --git a/campussos/server/src/routes/sms.js b/campussos/server/src/routes/sms.js
+index 883b1fb..6a142c9 100644
+--- a/campussos/server/src/routes/sms.js
++++ b/campussos/server/src/routes/sms.js
+@@ -1,6 +1,6 @@
+ import { Router } from 'express';
+-import Incident, { CATEGORIES, PATIENT_STATUSES } from '../models/Incident.js';
+-import User from '../models/User.js';
++import { supabase, unwrap } from '../db.js';
++import { CATEGORIES, PATIENT_STATUSES, INCIDENT_SELECT, toClient } from '../models/Incident.js';
+ 
+ // Expected message: SOS|CATEGORY|PATIENT_STATUS|SEX|AGE|lat,lng|note
+ export function parseSosSms(text = '') {
+@@ -24,24 +24,26 @@ export default function smsRoutes(io) {
+   // Point your SMS provider's incoming-message webhook here.
+   router.post('/inbound', async (req, res, next) => {
+     try {
+-      if (req.headers['x-webhook-secret'] !== process.env.SMS_WEBHOOK_SECRET)
++      const secret = process.env.SMS_WEBHOOK_SECRET;
++      if (!secret || req.headers['x-webhook-secret'] !== secret)
+         return res.status(401).json({ error: 'Bad secret' });
+       const { from, message } = req.body || {};
+       const sos = parseSosSms(message);
+       if (!sos) return res.status(400).json({ error: 'Not an SOS message' });
+ 
+-      const reporter = from ? await User.findOne({ phone: from }) : null;
+-      const incident = await Incident.create({
+-        reporter: reporter?._id,
+-        patient: { sex: sos.sex, age: sos.age },
++      const row = unwrap(await supabase.from('incidents').insert({
++        reporter_phone: from || null,
++        patient_sex: sos.sex,
++        patient_age: sos.age ?? null,
+         category: sos.category,
+-        patientStatus: sos.patientStatus,
+-        location: { lat: sos.lat, lng: sos.lng, description: sos.note || `SMS from ${from || 'unknown number'}` },
++        patient_status: sos.patientStatus,
++        location_lat: sos.lat ?? null,
++        location_lng: sos.lng ?? null,
++        location_description: sos.note || `SMS from ${from || 'unknown number'}`,
+         source: 'SMS',
+-      });
+-      const full = await incident.populate('reporter', 'name phone email');
+-      io.to('responders').emit('incident:new', full);
+-      res.status(201).json({ ok: true, id: incident._id });
++      }).select(INCIDENT_SELECT).single());
++      io.to('responders').emit('incident:new', toClient(row));
++      res.status(201).json({ ok: true, id: row.id });
+     } catch (e) { next(e); }
+   });
+ 
+diff --git a/campussos/server/src/seed.js b/campussos/server/src/seed.js
+index 932446b..c714888 100644
+--- a/campussos/server/src/seed.js
++++ b/campussos/server/src/seed.js
+@@ -1,19 +1,24 @@
+ import 'dotenv/config';
+-import mongoose from 'mongoose';
+ import bcrypt from 'bcryptjs';
+-import User from './models/User.js';
++import { supabase, unwrap } from './db.js';
+ 
+-await mongoose.connect(process.env.MONGODB_URI);
+-const email = process.env.SEED_RESPONDER_EMAIL;
+-if (await User.findOne({ email })) {
++// Creates the first staff (responder) account for the web dashboard
++const email = (process.env.SEED_RESPONDER_EMAIL || '').trim().toLowerCase();
++const password = process.env.SEED_RESPONDER_PASSWORD;
++if (!email || !password) {
++  console.error('Set SEED_RESPONDER_EMAIL and SEED_RESPONDER_PASSWORD in server/.env first');
++  process.exit(1);
++}
++
++const existing = unwrap(await supabase.from('users').select('id').eq('email', email).maybeSingle());
++if (existing) {
+   console.log('Responder already exists:', email);
+ } else {
+-  await User.create({
++  unwrap(await supabase.from('users').insert({
+     name: 'Infirmary Nurse',
+     email,
+     role: 'responder',
+-    password: await bcrypt.hash(process.env.SEED_RESPONDER_PASSWORD, 10),
+-  });
++    password_hash: await bcrypt.hash(password, 10),
++  }));
+   console.log('Created responder:', email);
+ }
+-await mongoose.disconnect();
+diff --git a/campussos/server/supabase/schema.sql b/campussos/server/supabase/schema.sql
+new file mode 100644
+index 0000000..ecdce3b
+--- /dev/null
++++ b/campussos/server/supabase/schema.sql
+@@ -0,0 +1,63 @@
++-- CampusSOS database schema for Supabase (Postgres).
++-- Paste this whole file into: Supabase dashboard -> SQL Editor -> New query -> Run.
++-- Safe to run more than once.
++
++-- Staff accounts (responders / admins) for the web dashboard.
++create table if not exists public.users (
++  id            uuid primary key default gen_random_uuid(),
++  name          text not null,
++  email         text not null unique check (email = lower(email)),
++  password_hash text not null,
++  phone         text,
++  role          text not null default 'responder' check (role in ('user', 'responder', 'admin')),
++  active        boolean not null default true,
++  created_at    timestamptz not null default now(),
++  updated_at    timestamptz not null default now()
++);
++
++-- Every SOS alert, from the app or from the SMS fallback.
++create table if not exists public.incidents (
++  id                   uuid primary key default gen_random_uuid(),
++  reporter_id          uuid references public.users (id) on delete set null,  -- only old, pre-"no login" records
++  reporter_name        text,
++  reporter_phone       text,
++  device_id            text,                                                  -- never sent to clients
++  for_self             boolean not null default true,
++  patient_name         text,
++  patient_sex          text not null default 'UNKNOWN' check (patient_sex in ('M', 'F', 'OTHER', 'UNKNOWN')),
++  patient_age          integer check (patient_age between 0 and 120),
++  nature               text,
++  category             text not null check (category in
++                         ('MEDICAL_EMERGENCY', 'INJURY', 'FAINTING', 'ALLERGIC_REACTION', 'MENTAL_HEALTH_CRISIS', 'OTHER')),
++  patient_status       text not null default 'UNKNOWN' check (patient_status in
++                         ('CONSCIOUS_BREATHING', 'CONFUSED', 'UNCONSCIOUS', 'NOT_BREATHING', 'BLEEDING', 'IN_PAIN', 'UNKNOWN')),
++  location_lat         double precision,
++  location_lng         double precision,
++  location_accuracy    double precision,
++  location_description text,
++  source               text not null default 'APP' check (source in ('APP', 'SMS')),
++  status               text not null default 'PENDING' check (status in
++                         ('PENDING', 'ACKNOWLEDGED', 'EN_ROUTE', 'ON_SCENE', 'RESOLVED', 'CANCELLED')),
++  acknowledged_at      timestamptz,
++  resolved_at          timestamptz,
++  response_time_sec    integer,
++  outcome              text,
++  notes                text,
++  handled_by           uuid references public.users (id) on delete set null,
++  created_at           timestamptz not null default now(),
++  updated_at           timestamptz not null default now()
++);
++
++create index if not exists incidents_created_at_idx on public.incidents (created_at desc);
++create index if not exists incidents_device_idx     on public.incidents (device_id, created_at desc);
++create index if not exists incidents_status_idx     on public.incidents (status);
++
++-- Lock the tables down. Only our Node server (using the secret key) may read or write them.
++-- With RLS on and no policies, the public "anon" key can see nothing, so a leaked
++-- publishable key cannot expose patient data.
++alter table public.users     enable row level security;
++alter table public.incidents enable row level security;
++
++-- Newer Supabase projects do not always grant table access automatically, so be explicit.
++grant usage on schema public to service_role;
++grant all on table public.users, public.incidents to service_role;
+diff --git a/campussos/web/src/components/AlertPopup.jsx b/campussos/web/src/components/AlertPopup.jsx
+index d2b64d4..e091f16 100644
+--- a/campussos/web/src/components/AlertPopup.jsx
++++ b/campussos/web/src/components/AlertPopup.jsx
+@@ -1,9 +1,10 @@
+ import React from 'react';
+-import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, fmtTime } from '../labels.js';
++import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, fmtTime, reporterOf } from '../labels.js';
+ 
+ export default function AlertPopup({ incident, onAcknowledge, onDismiss }) {
+   const p = incident.patient || {};
+   const loc = incident.location || {};
++  const who = reporterOf(incident);
+   return (
+     <div className="overlay" role="alertdialog" aria-modal="true" aria-labelledby="alert-title">
+       <div className="popup">
+@@ -17,8 +18,8 @@ export default function AlertPopup({ incident, onAcknowledge, onDismiss }) {
+             <dt>Patient status</dt><dd>{PATIENT_STATUS_LABELS[incident.patientStatus]}</dd>
+             <dt>Patient</dt><dd>{[p.name, p.sex !== 'UNKNOWN' && p.sex, p.age && `${p.age} yrs`].filter(Boolean).join(', ') || 'Unknown'}</dd>
+             <dt>Nature</dt><dd>{incident.nature || '-'}</dd>
+-            <dt>Reported by</dt><dd>{incident.reporter?.name || 'Unregistered number'}{incident.forSelf === false && ' (for someone else)'}</dd>
+-            <dt>Contact</dt><dd>{incident.reporter?.phone || '-'}</dd>
++            <dt>Reported by</dt><dd>{who.name || 'Unknown'}{incident.forSelf === false && ' (for someone else)'}</dd>
++            <dt>Contact</dt><dd>{who.phone ? <a href={`tel:${who.phone}`}>{who.phone}</a> : '-'}</dd>
+             <dt>Location</dt><dd>{loc.description || (loc.lat != null ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}` : 'No location')}</dd>
+           </dl>
+           <div className="actions">
+diff --git a/campussos/web/src/labels.js b/campussos/web/src/labels.js
+index af45aa1..fbcbb22 100644
+--- a/campussos/web/src/labels.js
++++ b/campussos/web/src/labels.js
+@@ -33,3 +33,9 @@ export const timeAgo = (d) => {
+   if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+   return fmtTime(d);
+ };
++
++// Reports from the mobile app carry reporterName/reporterPhone. Older ones may still point at a user account.
++export const reporterOf = (i) => ({
++  name: i.reporterName || i.reporter?.name || '',
++  phone: i.reporterPhone || i.reporter?.phone || '',
++});
+diff --git a/campussos/web/src/pages/Records.jsx b/campussos/web/src/pages/Records.jsx
+index 4271d5b..3c4cf39 100644
+--- a/campussos/web/src/pages/Records.jsx
++++ b/campussos/web/src/pages/Records.jsx
+@@ -1,6 +1,6 @@
+ import React, { Fragment, useEffect, useState } from 'react';
+ import { api } from '../api.js';
+-import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime } from '../labels.js';
++import { CATEGORY_LABELS, PATIENT_STATUS_LABELS, STATUS_LABELS, fmtDuration, fmtTime, reporterOf } from '../labels.js';
+ 
+ function Detail({ incident, onSaved }) {
+   const [status, setStatus] = useState(incident.status);
+@@ -21,6 +21,9 @@ function Detail({ incident, onSaved }) {
+       <div>
+         <label>Patient</label>
+         {[p.name, p.sex !== 'UNKNOWN' && p.sex, p.age && `${p.age} yrs`].filter(Boolean).join(', ') || 'Unknown'}
++        <br /><label>Reported by</label>
++        {reporterOf(incident).name || 'Unknown'}
++        {reporterOf(incident).phone && <> &middot; <a href={`tel:${reporterOf(incident).phone}`}>{reporterOf(incident).phone}</a></>}
+         <br /><label>Nature of accident</label>{incident.nature || '-'}
+       </div>
+       <div>
+@@ -81,7 +84,7 @@ export default function Records() {
+               <Fragment key={i._id}>
+                 <tr className="clickable" onClick={() => setOpenId(openId === i._id ? null : i._id)}>
+                   <td>{fmtTime(i.createdAt)}</td>
+-                  <td>{i.patient?.name || i.reporter?.name || 'Unknown'}</td>
++                  <td>{i.patient?.name || reporterOf(i).name || 'Unknown'}</td>
+                   <td>{CATEGORY_LABELS[i.category]}</td>
+                   <td>{PATIENT_STATUS_LABELS[i.patientStatus]}</td>
+                   <td>{fmtDuration(i.responseTimeSec)}</td>
+diff --git a/campussos/web/src/styles.css b/campussos/web/src/styles.css
+index 4b4f35f..031a7d5 100644
+--- a/campussos/web/src/styles.css
++++ b/campussos/web/src/styles.css
+@@ -52,7 +52,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
+ .stat.gold { border-left-color: var(--gold); }
+ 
+ /* dashboard */
+-.dash { display: grid; grid-template-columns: 400px 1fr; gap: 18px; height: calc(100vh - 250px); min-height: 480px; }
++.dash { display: grid; grid-template-columns: 400px 1fr; gap: 18px; height: calc(100vh - 250px); height: calc(100dvh - 250px); min-height: 480px; }
+ @media (max-width: 950px) { .dash { grid-template-columns: 1fr; height: auto; } .map-wrap { height: 420px; } }
+ .side { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 2px 2px; }
+ .map-wrap { border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); border: 1.5px solid var(--line); }
+@@ -96,13 +96,14 @@ tr.clickable:hover td { background: var(--paper); }
+ .popup-body { padding: 18px 24px 22px; }
+ .popup dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; margin: 12px 0 18px; }
+ .popup dt { color: var(--muted); }
+-.popup dd { margin: 0; font-weight: 700; }
++.popup dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
++.popup dd a, .detail a { color: var(--green); }
+ .popup .actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+ @media (prefers-reduced-motion: no-preference) { .popup { animation: pulse 1s ease-in-out infinite alternate; } }
+ @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(211, 32, 47, 0.55); } to { box-shadow: 0 0 0 16px rgba(211, 32, 47, 0); } }
+ 
+ /* login */
+-.auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
++.auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
+ .auth-brand { background: var(--green); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+ .auth-brand .logo-big { width: 84px; height: 84px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; border: 5px solid rgba(255, 255, 255, 0.35); }
+ .auth-brand h1 { margin: 16px 0 4px; font-size: 2.2rem; }
+@@ -126,3 +127,16 @@ tr.clickable:hover td { background: var(--paper); }
+   .auth-brand .logo-big { width: 64px; height: 64px; } .auth-brand h1 { font-size: 1.7rem; } .auth-brand .gold-bar { margin: 12px 0 0; }
+   .auth-form { align-items: start; padding: 24px 20px; }
+ }
++
++/* phones: bigger touch targets, 16px inputs (stops iOS zoom-on-focus), popup that fits small screens */
++@media (max-width: 700px) {
++  .page { padding: 16px; }
++  .btn { min-height: 44px; }
++  .login input, .toolbar select, .toolbar input, .detail textarea, .detail select { font-size: 16px; min-height: 44px; }
++  .banner { padding: 10px 16px; flex-wrap: wrap; }
++  .popup dl { grid-template-columns: 1fr; gap: 2px; }
++  .popup dt { margin-top: 8px; font-size: 0.85rem; }
++  .popup-body { padding: 16px; max-height: 70vh; overflow-y: auto; }
++  .popup .actions .btn { flex: 1; }
++  .stat { flex: 1; min-width: 120px; }
++}
